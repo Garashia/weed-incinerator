@@ -2,8 +2,28 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>雑草焼却局 | WEED INCINERATOR</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#252c22;color:#f4f1df;font-family:system-ui,sans-serif}canvas#world{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;cursor:pointer;color:inherit}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:24px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-size:12px;letter-spacing:.19em;font-weight:900;color:#ffad55}.brand b{display:block;font-size:22px;letter-spacing:.02em;color:white}.panel{background:#172019e0;border:1px solid #bcccac35;box-shadow:0 8px 28px #0003;padding:14px 18px;backdrop-filter:blur(8px);border-radius:12px;min-width:210px}.stats{display:flex;justify-content:space-between;gap:18px}.stats strong{font-size:26px;font-variant-numeric:tabular-nums}.label{font-size:10px;letter-spacing:.12em;color:#c8cbb9}.burn{color:#ff9f47}.progress{height:5px;background:#ffffff20;border-radius:10px;overflow:hidden;margin-top:10px}.progress i{display:block;width:0;height:100%;background:#ffac4b;transition:width .2s}.bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}.small{font-size:12px;color:#e3e4cd;line-height:1.75}.badge{font-size:11px;color:#ffca80;letter-spacing:.1em}#cross{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);border:1px solid #fff9;border-radius:50%;box-shadow:0 0 3px #000}#cross:after{content:'';position:absolute;left:8px;top:8px;background:#fff;width:2px;height:2px}#status{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);font-weight:700;font-size:12px;color:#ffe2a6;text-shadow:0 2px 4px #000;white-space:nowrap}#menu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#131c15cc,#131c1540);padding:20px}.card{width:min(480px,100%);padding:36px;background:#1b241eee;border:1px solid #c9d5b650;border-radius:20px;box-shadow:0 25px 100px #0006}.tag{letter-spacing:.22em;font-size:11px;color:#ffae56;font-weight:800}h1{font-size:clamp(35px,7vw,66px);line-height:1;margin:14px 0;letter-spacing:-.07em}h1 span{font-size:.45em;letter-spacing:.04em;display:block;color:#ffad55;margin-top:13px}.card p{color:#c8ccb8;line-height:1.7}.card .primary{background:#ffac51;color:#21170e;border:0;border-radius:8px;width:100%;padding:15px;font-weight:900;font-size:16px}.card .secondary{background:none;border:1px solid #bcccac55;border-radius:8px;width:100%;padding:10px;margin-top:9px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0;font-size:12px;color:#d7dac5}kbd{background:#ffffff13;border:1px solid #ffffff26;border-radius:4px;padding:2px 6px;color:white}.hidden{display:none!important}#touch{display:none;position:fixed;inset:0;pointer-events:none}#stick{position:absolute;bottom:25px;left:25px;width:120px;height:120px;border:1px solid #fff6;border-radius:50%;background:#10171055;pointer-events:auto;touch-action:none}#knob{position:absolute;width:46px;height:46px;left:37px;top:37px;border:1px solid #fff9;background:#c7c7b34a;border-radius:50%}#fire{position:absolute;right:25px;bottom:28px;width:90px;height:90px;border-radius:50%;border:1px solid #ffb25c;background:#a84920aa;pointer-events:auto;touch-action:none;font-size:24px;font-weight:bold}#pause{position:absolute;top:125px;right:25px;background:#172019bd;border:1px solid #fff4;border-radius:8px;padding:10px;pointer-events:auto}#error{color:#ffae56;font-size:13px} @media(pointer:coarse){#touch.playing{display:block}.bottom{display:none}#hud{padding:12px}.panel{min-width:160px;padding:10px}.stats strong{font-size:20px}.brand b{font-size:16px}.card{padding:24px}} 
+
+/* Search aid: north-up field map and nearest unlit patch guide. */
+#mapPanel{position:absolute;top:146px;right:24px;width:218px;padding:10px;min-width:0;border-radius:10px}
+#mapTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:12px;font-weight:800;letter-spacing:.04em}
+#mapRemain{font-size:10px;color:#baf58e;font-weight:650;white-space:nowrap}
+#radar{width:100%;height:auto;display:block;aspect-ratio:1;background:#171e19;border:1px solid #aab99b35;border-radius:6px}
+#legend{display:flex;gap:9px;justify-content:center;font-size:9px;white-space:nowrap;color:#e4ead9;margin-top:7px}
+#legend span{display:flex;align-items:center;gap:3px}
+#legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+#navGuide{position:absolute;top:21px;left:50%;transform:translateX(-50%);background:#172019e8;border:1px solid #c4e8a55a;border-radius:10px;display:flex;align-items:center;gap:11px;padding:9px 13px;white-space:nowrap;color:#dcf9bb;min-width:160px}
+#guideArrow{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:50%;background:#a2ef7424;color:#bef998;font-size:23px;line-height:1;transform-origin:50% 50%;font-weight:900}
+#guideLabel{font-size:10px;letter-spacing:.04em;color:#a3d688}
+#guideDistance{font-size:17px;color:white;font-weight:850;font-variant-numeric:tabular-nums}
+#guideDirection{font-size:10px;color:#c5dfb6}
+#targetMarker{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;color:#d6ff9b;text-shadow:0 1px 4px black;white-space:nowrap}
+#targetMarker span{font-size:11px;font-weight:850;background:#172019e8;padding:4px 7px;border:1px solid #b6f486;border-radius:5px}
+#targetMarker i{width:14px;height:14px;border:2px solid #c6f790;transform:rotate(45deg);box-shadow:0 0 8px #c6f790;background:#a7e76536;margin:7px 0 3px}
+#targetMarker::after{content:'';width:1px;height:17px;background:linear-gradient(#c6f790,#c6f79000)}
+@media(max-width:700px), (pointer:coarse){#mapPanel{width:148px;right:12px;top:128px;padding:7px}#mapTitle{font-size:10px}#mapRemain{font-size:9px}#legend{gap:6px;font-size:8px}#navGuide{top:93px;left:12px;transform:none;min-width:0;padding:6px 8px;gap:6px}#guideArrow{width:24px;height:24px;flex-basis:24px;font-size:18px}#guideDistance{font-size:14px}#guideDirection{font-size:9px}#guideLabel{font-size:9px}#pause{top:157px;right:auto;left:12px}}
+@media(max-height:520px) and (pointer:coarse){#mapPanel{width:132px;top:110px;right:8px}#navGuide{top:63px}#pause{top:115px}}
 </style></head><body>
-<div id="hud"><header><div class="brand">WEED INCINERATOR<b>雑草焼却局</b></div><div class="panel"><div class="stats"><div><div class="label">焼却済み</div><strong id="percent">0%</strong></div><div><div class="label">燃焼中</div><strong class="burn" id="active">0</strong></div></div><div class="progress"><i id="bar"></i></div><div class="small" id="count">0 / 0</div></div></header><div id="cross"></div><div id="status"></div><div class="bottom"><div class="panel small"><span class="badge">作業区域 / FIELD 01</span><br>WASD 移動 · マウス 視点<br>左クリック 放射 · Shift ダッシュ</div><div class="panel"><div class="label">燃料</div><div style="font-size:24px;font-weight:800">∞ <small style="font-size:11px">UNLIMITED</small></div><div class="small">ESC 一時停止 · R 再配置</div></div></div></div>
+<div id="hud"><header><div class="brand">WEED INCINERATOR<b>雑草焼却局</b></div><div class="panel"><div class="stats"><div><div class="label">焼却済み</div><strong id="percent">0%</strong></div><div><div class="label">燃焼中</div><strong class="burn" id="active">0</strong></div></div><div class="progress"><i id="bar"></i></div><div class="small" id="count">0 / 0</div></div></header><section class="panel" id="mapPanel" aria-label="未焼却の草の地図"><div id="mapTitle">残草レーダー <span id="mapRemain"></span></div><canvas id="radar" width="384" height="384" aria-label="緑は未焼却、橙は燃焼中、白い矢印は現在地"></canvas><div id="legend"><span><i style="background:#a8ef79"></i>未焼却</span><span><i style="background:#ff9445"></i>燃焼中</span><span><i style="background:#647064"></i>完了</span></div></section><div id="navGuide"><span id="guideArrow">↑</span><div><div id="guideLabel">最寄りの未焼却草</div><div id="guideDistance">—</div><div id="guideDirection">探索中</div></div></div><div id="targetMarker" class="hidden"><span>未焼却</span><i></i></div><div id="cross"></div><div id="status"></div><div class="bottom"><div class="panel small"><span class="badge">作業区域 / FIELD 01</span><br>WASD 移動 · マウス 視点<br>左クリック 放射 · Shift ダッシュ</div><div class="panel"><div class="label">燃料</div><div style="font-size:24px;font-weight:800">∞ <small style="font-size:11px">UNLIMITED</small></div><div class="small">ESC 一時停止 · R 再配置</div></div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="fire">🔥</button><button id="pause">Ⅱ</button></div>
 <div id="menu"><div class="card"><div class="tag">FIELD MAINTENANCE SIMULATOR / FUR EDITION</div><h1>雑草焼却局<span>WEED INCINERATOR</span></h1><p>敵はいない。雑草だけ。<br>炎の連鎖、煙、焦げ跡を眺めながら、荒れ地を焼き尽くせ。</p><div class="controls"><div><kbd>W A S D</kbd> 移動</div><div><kbd>マウス</kbd> 視点</div><div><kbd>左クリック</kbd> 放射</div><div><kbd>R</kbd> 再配置</div></div><button class="primary" id="start">作業開始 →</button><button class="secondary hidden" id="reset">荒れ地を再配置</button><p id="error"></p></div></div>
 <script type="module">
@@ -211,8 +231,81 @@ gunPart(new THREE.CylinderGeometry(.1,.1,.045,12),dark,.18,-.025,.21,Math.PI/2);
 const tip=new THREE.Object3D();tip.position.set(0,.025,-.71);gun.add(tip);
 const light=new THREE.PointLight(0xff7b1a,0,9,1.5);scene.add(light);
 let running=false,firing=false,started=false,keys={},yaw=0,pitch=-.12,cleared=0,active=0,sim=0,em=0,stepCount=0,joyX=0,joyY=0,lookId=null,lastLookX=0,lastLookY=0;const touch=matchMedia('(pointer:coarse)').matches;
-function updateHud(){let pc=Math.floor(burnedBlades/Math.max(1,bladeTotal)*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=burnedBlades.toLocaleString()+' / '+bladeTotal.toLocaleString()+' 本';$('status').textContent=burnedBlades===bladeTotal?'作業完了！ R で再配置':firing?'放射中':active>0?'燃え移り中':''}
-function reset(){cleared=active=sim=em=0;paintGround();ash.count=0;for(const g of list)Object.assign(g,{state:0,heat:0,age:0,emission:0,live:g.roots.length,out:0,warming:false});resetBurnMaps();flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);updateHud()}
+
+// Navigation is driven by the same simulation state, not by a visual color check.
+const radar=$('radar'),rc=radar.getContext('2d'),radarSize=radar.width;
+const unit=(radarSize-32)/(floorSize-4),mapMid=radarSize/2;
+const toMap=(x,z)=>[mapMid+x*unit,mapMid+z*unit];
+let navTarget=null,navPatches=0,navWaiting=0;
+const navProjection=new THREE.Vector3();
+function selectRemaining(patches,px,pz){
+ let best=null,bestSq=Infinity,unlit=0,burning=0;
+ for(const g of patches){
+  if(g.state===2)continue;
+  if(g.state===1){burning++;continue}
+  if(!g.roots.length)continue;
+  unlit++;
+  // Nearest actual unburned strand, not the center of a patch.
+  for(const r of g.roots){if(r.char>=1)continue;
+   const dx=r.wx-px,dz=r.wz-pz,d2=dx*dx+dz*dz;
+   if(d2<bestSq){bestSq=d2;best={x:r.wx,z:r.wz,patch:g,root:r,d2}}
+  }
+ }
+ return {best,unlit,burning}
+}
+function drawRadar(){
+ rc.fillStyle='#171f1a';rc.fillRect(0,0,radarSize,radarSize);
+ const [l,t]=toMap(-30,-30),[r,b]=toMap(30,30);
+ rc.fillStyle='#26342b';rc.fillRect(l,t,r-l,b-t);
+ rc.strokeStyle='#a7bb9830';rc.lineWidth=1;
+ for(let v=-24;v<=24;v+=12){const [x,z]=toMap(v,v);rc.beginPath();rc.moveTo(x,t);rc.lineTo(x,b);rc.moveTo(l,z);rc.lineTo(r,z);rc.stroke()}
+ rc.strokeStyle='#b4caa880';rc.lineWidth=2;rc.strokeRect(l,t,r-l,b-t);
+ // Dim completed patches first so live patches always remain visible.
+ for(const state of [2,0,1]){
+  rc.fillStyle=state===2?'#647064':state===1?'#ff9445':'#a8ef79';
+  rc.beginPath();
+  const dot=state===2?1.6:state===1?3.4:navPatches<20?4.7:2.8;
+  for(const g of list){if(g.state!==state||!g.roots.length)continue;const [x,z]=toMap(g.x,g.z);rc.moveTo(x+dot,z);rc.arc(x,z,dot,0,Math.PI*2)}
+  rc.fill()
+ }
+ if(navTarget){
+  const [x,z]=toMap(navTarget.x,navTarget.z);
+  rc.strokeStyle='#e1ffb8';rc.lineWidth=2.6;rc.beginPath();rc.arc(x,z,9,0,Math.PI*2);rc.stroke();
+  rc.strokeStyle='#a8ef7940';rc.lineWidth=4;rc.beginPath();rc.arc(x,z,13,0,Math.PI*2);rc.stroke();
+ }
+ const [px,pz]=toMap(camera.position.x,camera.position.z);
+ rc.save();rc.translate(px,pz);rc.rotate(-yaw);
+ rc.fillStyle='#ffffff';rc.strokeStyle='#1a231b';rc.lineWidth=2.5;
+ rc.beginPath();rc.moveTo(0,-10);rc.lineTo(7,8);rc.lineTo(0,4);rc.lineTo(-7,8);rc.closePath();rc.stroke();rc.fill();rc.restore();
+ rc.font='bold 12px system-ui';rc.fillStyle='#cbd5c1';rc.textAlign='center';rc.fillText('N',mapMid,13);
+}
+function angularDifference(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
+function updateWorldGuide(){
+ const arrow=$('guideArrow'), marker=$('targetMarker');
+ if(!navTarget||navTarget.patch.state!==0||navTarget.root.char>=1){marker.classList.add('hidden');return}
+ const dx=navTarget.x-camera.position.x,dz=navTarget.z-camera.position.z,distance=Math.hypot(dx,dz);
+ const angle=angularDifference(Math.atan2(-dx,-dz),yaw);
+ arrow.style.transform='rotate('+(-angle)+'rad)';
+ $('guideDistance').textContent=distance.toFixed(1)+' m';
+ $('guideDirection').textContent=distance<.75?'足元':Math.abs(angle)<.36?'正面':Math.abs(angle)>2.7?'後方':angle<0?'右へ':'左へ';
+ // Camera projection makes the marker visible above the exact grass location.
+ navProjection.set(navTarget.x,.55,navTarget.z).project(camera);
+ const front=dx*(-Math.sin(yaw))+dz*(-Math.cos(yaw))>0;
+ const visible=front&&navProjection.z>=-1&&navProjection.z<=1&&Math.abs(navProjection.x)<.85&&Math.abs(navProjection.y)<.78;
+ marker.classList.toggle('hidden',!visible);
+ if(visible){marker.style.left=((navProjection.x*.5+.5)*innerWidth)+'px';marker.style.top=((-navProjection.y*.5+.5)*innerHeight)+'px'}
+}
+function updateNavigation(){
+ const result=selectRemaining(list,camera.position.x,camera.position.z);
+ navTarget=result.best;navPatches=result.unlit;navWaiting=result.burning;
+ $('mapRemain').textContent=navPatches+' 区画';
+ const arrow=$('guideArrow');
+ if(navTarget){arrow.textContent='↑';$('guideLabel').textContent='最寄りの未焼却草';updateWorldGuide()}
+ else{arrow.style.transform='none';arrow.textContent=navWaiting?'…':'✓';$('guideLabel').textContent=navWaiting?'残りは燃焼中':'全て焼却済み';$('guideDistance').textContent=navWaiting?'燃焼待ち':'作業完了';$('guideDirection').textContent=navWaiting?'新たな放射は不要':'お疲れさまでした';$('targetMarker').classList.add('hidden')}
+ drawRadar();
+}
+function updateHud(){let pc=Math.floor(burnedBlades/Math.max(1,bladeTotal)*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=burnedBlades.toLocaleString()+' / '+bladeTotal.toLocaleString()+' 本';$('status').textContent=burnedBlades===bladeTotal?'作業完了！ R で再配置':firing?'放射中':active>0?'燃え移り中':'';updateNavigation()}
+function reset(){cleared=active=sim=em=0;paintGround();ash.count=0;for(const g of list)Object.assign(g,{state:0,heat:0,age:0,emission:0,live:g.roots.length,out:0,warming:false});resetBurnMaps();flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld(true);updateHud()}
 reset();
 function pause(){running=false;firing=false;keys={};joyX=joyY=0;$('menu').classList.remove('hidden');$('touch').classList.remove('playing');$('start').textContent=started?'作業再開 →':'作業開始 →';$('reset').classList.toggle('hidden',!started);if(document.pointerLockElement)document.exitPointerLock()}
 function start(){if(touch){running=true;started=true;$('menu').classList.add('hidden');$('touch').classList.add('playing')}else{try{const p=renderer.domElement.requestPointerLock();p?.catch(()=>{$('error').textContent='マウスロックが許可されませんでした。もう一度お試しください。'})}catch(e){$('error').textContent='マウスロックを利用できません。'}}}
@@ -273,6 +366,6 @@ for(const g of list){if(g.state===2)continue;target.set(g.x-muzzle.x,.45-muzzle.
 }
 }
 let last=performance.now(),hudTime=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;grassUniforms.time.value=now*.001;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),speed=keys.ShiftLeft?6.5:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);if(firing)spray(dt);light.intensity=firing?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}flames.step(dt);smoke.step(dt);sparks.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}visibleFinChunks();renderer.render(scene,camera)}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;grassUniforms.time.value=now*.001;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),speed=keys.ShiftLeft?6.5:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);if(firing)spray(dt);light.intensity=firing?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}flames.step(dt);smoke.step(dt);sparks.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}updateWorldGuide();visibleFinChunks();renderer.render(scene,camera)}
 requestAnimationFrame(frame);addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();for(const p of [flames,smoke,sparks])p.mat.uniforms.screen.value=innerHeight*renderer.getPixelRatio()});
 </script></body></html>
