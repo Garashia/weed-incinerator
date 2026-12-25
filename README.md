@@ -16,6 +16,14 @@
 - 最寄りの未焼却の葉を自動選択し、方向・距離を表示。視野に入ると現地にマーカーが表示される。
 - 最後の区画も見つけやすいよう、残り20区画未満では緑の点を拡大。既に燃焼中の区画は誘導対象から外す。
 
+## Light & Wind グラフィック
+- 草と地面：バーニングテクスチャ上で太陽方向の短い光線を6点サンプリングし、葉による遮蔽を近似（全シーンのハードウェアRT/パストレーシングではない）。
+- 草：連続的なマルチオクターブ風ノイズ、葉の法線、拡散光、裏面透過の近似、葉先の反射と燃焼中の発光。状態によって揺れが減る。
+- 地面：タイル可能な手続き生成のタンジェント空間法線マップと既存の動的焦げテクスチャを合成。周囲の静的オブジェクトはPCFソフトシャドウ。
+- 深度：不透明なシーンをDepthTexture付きレンダーターゲットに描き、深度比較でスクリーンスペースの遮蔽を近似。炎と煙は地面や物体と交差したときに柔らかくフェードする。別のレンダーターゲットを使うため深度テクスチャへの読み書き競合がない。
+- 光：燃焼中の近隣区画に動的ライトを配置。空のプロシージャル雲、太陽の光輪、ハーフフロート対応時はHDR合成、発光周辺のブルームとACESトーンマッピング。
+- メニューから「高」と「軽量」を切替可能。軽量では光線サンプリング、SSAO近似、ブルームを省略、描画解像度を下げる。深度を使った粒子と法線は継続。
+
 ## 実装と調査メモ
 Three.js r170（CDN固定バージョン）を使用。ビルド不要の単一HTMLで、アセットはすべて手続き生成。
 
@@ -29,6 +37,10 @@ Three.js r170（CDN固定バージョン）を使用。ビルド不要の単一H
 - GitHub Pages: mainブランチのルートから公開。
 
 ### 参考資料
+- [Three.js DepthTexture](https://threejs.org/docs/pages/DepthTexture.html)
+- [Three.js MeshStandardMaterial](https://threejs.org/docs/pages/MeshStandardMaterial.html) — 法線マップ。
+- [Three.js WebGLRenderTarget](https://threejs.org/docs/pages/WebGLRenderTarget.html)
+- [Three.js Color Management](https://threejs.org/manual/pages/color-management.html)
 - [Lengyel et al., Real-Time Fur over Arbitrary Surfaces (2001)](https://gfx.cs.princeton.edu/pubs/Lengyel_2001_RFO/index.php) — shells + fins の原理。
 - [Three.js Indexed Textures for Picking and Color](https://threejs.org/manual/pages/indexed-textures.html) — RGBA DataTexture の動的更新。
 - [Three.js How to update things](https://threejs.org/manual/pages/how-to-update-things.html) — 属性・テクスチャによる描画状態の更新。
