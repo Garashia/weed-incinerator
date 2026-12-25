@@ -5,12 +5,12 @@
 </style></head><body>
 <div id="hud"><header><div class="brand">WEED INCINERATOR<b>雑草焼却局</b></div><div class="panel"><div class="stats"><div><div class="label">焼却済み</div><strong id="percent">0%</strong></div><div><div class="label">燃焼中</div><strong class="burn" id="active">0</strong></div></div><div class="progress"><i id="bar"></i></div><div class="small" id="count">0 / 0</div></div></header><div id="cross"></div><div id="status"></div><div class="bottom"><div class="panel small"><span class="badge">作業区域 / FIELD 01</span><br>WASD 移動 · マウス 視点<br>左クリック 放射 · Shift ダッシュ</div><div class="panel"><div class="label">燃料</div><div style="font-size:24px;font-weight:800">∞ <small style="font-size:11px">UNLIMITED</small></div><div class="small">ESC 一時停止 · R 再配置</div></div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="fire">🔥</button><button id="pause">Ⅱ</button></div>
-<div id="menu"><div class="card"><div class="tag">FIELD MAINTENANCE SIMULATOR</div><h1>雑草焼却局<span>WEED INCINERATOR</span></h1><p>敵はいない。雑草だけ。<br>炎の連鎖、煙、焦げ跡を眺めながら、荒れ地を焼き尽くせ。</p><div class="controls"><div><kbd>W A S D</kbd> 移動</div><div><kbd>マウス</kbd> 視点</div><div><kbd>左クリック</kbd> 放射</div><div><kbd>R</kbd> 再配置</div></div><button class="primary" id="start">作業開始 →</button><button class="secondary hidden" id="reset">荒れ地を再配置</button><p id="error"></p></div></div>
+<div id="menu"><div class="card"><div class="tag">FIELD MAINTENANCE SIMULATOR / FUR EDITION</div><h1>雑草焼却局<span>WEED INCINERATOR</span></h1><p>敵はいない。雑草だけ。<br>炎の連鎖、煙、焦げ跡を眺めながら、荒れ地を焼き尽くせ。</p><div class="controls"><div><kbd>W A S D</kbd> 移動</div><div><kbd>マウス</kbd> 視点</div><div><kbd>左クリック</kbd> 放射</div><div><kbd>R</kbd> 再配置</div></div><button class="primary" id="start">作業開始 →</button><button class="secondary hidden" id="reset">荒れ地を再配置</button><p id="error"></p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const $=id=>document.getElementById(id), rnd=(a=0,b=1)=>a+Math.random()*(b-a), clamp=THREE.MathUtils.clamp;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#a9b9bb');scene.fog=new THREE.FogExp2('#a9b9bb',.017);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('error').textContent='WebGL 2 が利用できません。対応ブラウザで開いてください。';throw e}
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('error').textContent='WebGL 2 が利用できません。対応ブラウザで開いてください。';$('start').disabled=true;throw e}
 renderer.domElement.id='world';document.body.prepend(renderer.domElement);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.07,180);camera.rotation.order='YXZ';scene.add(camera);
 scene.add(new THREE.HemisphereLight(0xeaf2ff,0x5b4830,2.0));const sun=new THREE.DirectionalLight(0xffe3ac,2.8);sun.position.set(-25,40,18);scene.add(sun);
@@ -26,15 +26,159 @@ const rockGeo=new THREE.IcosahedronGeometry(1,0);for(let i=0;i<55;i++){const a=r
 for(let i=0;i<34;i++){const a=rnd(0,6.28),r=rnd(40,80),x=Math.cos(a)*r,z=Math.sin(a)*r,h=rnd(4,9);mesh(new THREE.CylinderGeometry(.13,.24,h*.65,7),0x514431,x,h*.32,z);for(let j=0;j<3;j++){const m=mesh(new THREE.ConeGeometry(h*(.35-j*.075),h*.65,8),[0x4b5b3a,0x566840,0x61714a][j],x,h*(.53+j*.21),z,rnd(0,6));m.scale.z=rnd(.8,1.2)}}
 for(let i=0;i<18;i++){const a=i*6.28/18,r=rnd(83,100),m=mesh(new THREE.IcosahedronGeometry(1,1),0x778773,Math.cos(a)*r,1,Math.sin(a)*r);m.scale.set(rnd(12,23),rnd(6,14),rnd(13,24))}
 const shed=mesh(new THREE.BoxGeometry(6,3.3,5),0x8c8d7b,-21,1.65,-33);const roof=mesh(new THREE.BoxGeometry(7,.25,6),0x4f5149,-21,3.42,-33);roof.rotation.z=.05;mesh(new THREE.BoxGeometry(1.8,2.6,.12),0x4f5149,-21,1.3,-30.45);
-// Original blade geometry: tapered, curved foliage in several directions.
-function foliage(){const p=[],col=[];for(let k=0;k<16;k++){const ang=rnd(0,6.28),h=rnd(.38,1.12),w=rnd(.035,.085),ox=rnd(-.21,.21),oz=rnd(-.21,.21),bend=rnd(.14,.48);const c=new THREE.Color().setHSL(rnd(.19,.29),rnd(.36,.70),rnd(.26,.44));function pt(t,s){return [ox+Math.cos(ang)*bend*t*t-Math.sin(ang)*w*s*(1-t),h*t,oz+Math.sin(ang)*bend*t*t+Math.cos(ang)*w*s*(1-t)]}for(let j=0;j<4;j++){const a=j/4,b=(j+1)/4;for(const [t,s] of [[a,-1],[a,1],[b,-1],[b,-1],[a,1],[b,1]]){p.push(...pt(t,s));const c2=c.clone().multiplyScalar(.65+t*.6);col.push(c2.r,c2.g,c2.b)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();return geo}
+// SHELL + FIN FUR FIELD: one texture address per procedural grass strand.
 const list=[], byCell=new Map(), spacing=1.22;
 for(let iz=-21;iz<=21;iz++)for(let ix=-21;ix<=21;ix++){let x=ix*spacing+rnd(-.38,.38),z=iz*spacing+rnd(-.38,.38);if(Math.hypot(x,z-19)<3||Math.random()<.12)continue;const density=Math.sin(x*.24)*Math.cos(z*.25);if(density<-.50&&Math.random()<.7)continue;let g={x,z,ix,iz,state:0,heat:0,age:0,scale:rnd(.65,1.65),rot:rnd(0,6.28),phase:rnd(0,6.28),neighbors:[],emission:0};byCell.set(ix+','+iz,list.length);list.push(g)}
 for(const g of list)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const n=byCell.get((g.ix+dx)+','+(g.iz+dz));if(n!==undefined)g.neighbors.push(n)}
-const grass=new THREE.InstancedMesh(foliage(),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:1}),list.length);grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);grass.frustumCulled=false;scene.add(grass);
-const dummy=new THREE.Object3D(), green=new THREE.Color(), coal=new THREE.Color(0x25221d), toast=new THREE.Color(0xbf7130);
-function setGrass(i){const g=list[i],t=g.state===1?clamp(g.age/2.5,0,1):g.state===2?1:0;dummy.position.set(g.x,0,g.z);dummy.rotation.set(0,g.rot,0);dummy.scale.set(g.scale*(1-t*.55),g.scale*(1-t*.82),g.scale*(1-t*.55));dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);green.setHSL(.20+Math.sin(g.phase)*.025,.38,.65).lerp(toast,Math.min(1,t*2)).lerp(coal,t*t);grass.setColorAt(i,green)}
-function scorch(g){const x=(g.x/floorSize+.5)*1024,y=(g.z/floorSize+.5)*1024,r=rnd(15,25);const grad=gc.createRadialGradient(x,y,1,x,y,r);grad.addColorStop(0,'#181612dd');grad.addColorStop(.45,'#26211bba');grad.addColorStop(.8,'#36291a55');grad.addColorStop(1,'#36291a00');gc.fillStyle=grad;gc.fillRect(x-r,y-r,r*2,r*2);for(let j=0;j<9;j++){gc.fillStyle=j%2?'#22201c':'#4b4134';gc.globalAlpha=.7;gc.fillRect(x+rnd(-r*.55,r*.55),y+rnd(-r*.55,r*.55),rnd(1,5),rnd(1,3))}gc.globalAlpha=1;tile.needsUpdate=true}
+
+const BURN_N=512, SOIL_N=128, bladeCell=floorSize/BURN_N, soilCell=floorSize/SOIL_N;
+const burnBytes=new Uint8Array(BURN_N*BURN_N*4), soilBytes=new Uint8Array(SOIL_N*SOIL_N*4);
+function dataMap(bytes,size,linear=false){const t=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat);t.minFilter=t.magFilter=linear?THREE.LinearFilter:THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
+const burnMap=dataMap(burnBytes,BURN_N), soilMap=dataMap(soilBytes,SOIL_N,true);
+const roots=[], rootOwner=new Int32Array(BURN_N*BURN_N).fill(-1);
+for(let i=0;i<list.length;i++){
+ const g=list[i];g.roots=[];g.live=0;g.out=0;
+ const gx=Math.floor((g.x/floorSize+.5)*BURN_N),gz=Math.floor((g.z/floorSize+.5)*BURN_N);
+ for(let dz=-5;dz<=5;dz++)for(let dx=-5;dx<=5;dx++){
+   const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=BURN_N||z>=BURN_N)continue;
+   const id=z*BURN_N+x,wx=(x+.5)*bladeCell-floorSize/2,wz=(z+.5)*bladeCell-floorSize/2;
+   const d=Math.hypot(wx-g.x,wz-g.z);if(rootOwner[id]!==-1||d>.55+rnd(-.09,.12)||Math.random()<.24+d*.18)continue;
+   const seed=1+Math.floor(rnd(0,254)),r={id,wx,wz,seed,heat:0,char:0,lit:0,resistance:rnd(.65,1.35)};
+   rootOwner[id]=i;g.roots.push(r);roots.push(r);burnBytes[id*4+3]=seed;
+ }g.live=g.roots.length
+}
+const groundMat=ground.material;
+groundMat.onBeforeCompile=shader=>{
+ shader.uniforms.soilMap={value:soilMap};
+ shader.fragmentShader='uniform sampler2D soilMap;\n'+shader.fragmentShader;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ vec4 sBurn=texture2D(soilMap,vec2(vMapUv.x,1.0-vMapUv.y));
+ float gNoise=fract(sin(dot(floor(vMapUv*2400.),vec2(127.1,311.7)))*43758.5453);
+ float soot=smoothstep(.04,.88,sBurn.g*(.68+.32*gNoise));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.027,.020)*(0.55+gNoise*.9),soot*.96);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.11,.035),sBurn.r*(1.-soot)*.52);`);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ totalEmissiveRadiance+=vec3(.95,.13,.008)*pow(sBurn.b,1.7)*step(.83,gNoise)*.6;`);
+};
+groundMat.customProgramCacheKey=()=>'soil-burn-v2';
+const grassUniforms={burnMap:{value:burnMap},time:{value:0},fogTint:{value:scene.fog.color.clone()},fogDensity:{value:scene.fog.density}};
+const sharedGLSL=`
+uniform sampler2D burnMap;
+uniform float time;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec4 getBurn(vec2 id){return texture2D(burnMap,(id+.5)/512.);}
+float heightOf(float seed){return .26+pow(seed,.72)*.89;}
+float heightBurn(float charred,float seed){return mix(1.,.09+.16*seed,smoothstep(.22,1.,charred));}
+vec2 bendOf(vec2 root,float t,float seed,float ch){
+ float a=seed*6.28318; vec2 bend=vec2(cos(a),sin(a))*(.022+.035*seed)*t*t;
+ return bend+vec2(sin(time*1.5+root.x*.43+root.y*.33),cos(time*1.15+root.y*.4))*.024*t*t*(1.-ch);
+}
+vec3 strandColor(float t,float lateral,vec4 b,float seed,vec2 root){
+ float vein=1.-smoothstep(.02,.23,abs(lateral));float grain=hash(root*31.+vec2(floor(t*50.),floor(lateral*7.)));
+ vec3 base=mix(vec3(.058,.105,.020),vec3(.28,.39,.072),seed);
+ base*=mix(.53,1.32,t)*(.77+.29*grain)+vein*.12;
+ float dry=clamp(b.r*.86+b.g*.9,0.,1.);
+ float edge=(1.-abs(lateral))*.11;
+ float ch=smoothstep(.06,.21,b.g-(1.-t)*.18+edge*.25+(grain-.5)*.08);
+ vec3 c=mix(base,vec3(.38,.21,.047)*(0.65+grain*.45),dry);
+ c=mix(c,vec3(.017,.012,.009)*(.6+grain*1.1),ch);
+ float glow=pow(b.b,1.5)*smoothstep(.27,.7,grain)*smoothstep(.20,.75,t)*(1.-smoothstep(.65,1.,b.g));
+ return c+vec3(2.5,.35,.028)*glow;
+}
+`;
+const shadeEnd=`
+uniform vec3 fogTint;uniform float fogDensity;
+vec3 fogged(vec3 col,vec3 world){float d=length(cameraPosition-world);return mix(col,fogTint,1.-exp(-fogDensity*fogDensity*d*d));}
+`;
+// Horizontal shells represent textured grass volumes at medium/far distance.
+const shellPos=[],shellLayer=[];
+for(let iz=-22;iz<=22;iz++)for(let ix=-22;ix<=22;ix++){
+ const x0=(ix-.5)*spacing,x1=(ix+.5)*spacing,z0=(iz-.5)*spacing,z1=(iz+.5)*spacing;
+ // Draw only tiles near planted patches, including their edges.
+ if(![-1,0,1].some(dz=>[-1,0,1].some(dx=>byCell.has((ix+dx)+','+(iz+dz)))))continue;
+ for(let k=1;k<=13;k++){const h=k/13*1.18;for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x0,z1],[x1,z0],[x1,z1]]){shellPos.push(x,h,z);shellLayer.push(h)}}
+}
+const shellGeo=new THREE.BufferGeometry();shellGeo.setAttribute('position',new THREE.Float32BufferAttribute(shellPos,3));shellGeo.setAttribute('shellHeight',new THREE.Float32BufferAttribute(shellLayer,1));
+const shellMat=new THREE.ShaderMaterial({uniforms:grassUniforms,side:THREE.DoubleSide,vertexShader:`
+attribute float shellHeight;varying vec3 world;varying float layer;
+void main(){world=position;layer=shellHeight;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+`,fragmentShader:sharedGLSL+shadeEnd+`
+varying vec3 world;varying float layer;
+void main(){
+ vec2 p=(world.xz/64.+.5)*512.;vec2 id=floor(p);
+ if(any(lessThan(id,vec2(0.)))||any(greaterThanEqual(id,vec2(512.))))discard;
+ vec4 b=getBurn(id);if(b.a<.001)discard;
+ float seed=b.a;vec2 root=((id+.5)/512.-.5)*64.;
+ float h=heightOf(seed)*heightBurn(b.g,seed);float t=layer/h;
+ if(t>1.||length(cameraPosition.xz-root)<11.+4.*seed)discard;
+ vec2 offset=(world.xz-root)-bendOf(root,t,seed,b.g);
+ float a=seed*6.28318;vec2 local=mat2(cos(a),-sin(a),sin(a),cos(a))*offset;
+ float width=mix(.025,.052,seed)*(1.-t*.74)*mix(1.,.5,b.g);
+ if(abs(local.x)>width||abs(local.y)>.013*(1.-t*.65))discard;
+ vec3 col=strandColor(t,local.x/width,b,seed,root);
+ gl_FragColor=vec4(fogged(col,world),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}
+`});const shellField=new THREE.Mesh(shellGeo,shellMat);scene.add(shellField);
+// Two crossed vertical fins per strand, in a single GPU-instanced draw.
+// They replace the exposed horizontal layers at walking distance.
+const finGeo=new THREE.InstancedBufferGeometry(), finPos=[],finUV=[];
+for(let cross=0;cross<2;cross++)for(let seg=0;seg<5;seg++){
+ const lo=seg/5,hi=(seg+1)/5;for(const [u,t] of [[-1,lo],[1,lo],[-1,hi],[-1,hi],[1,lo],[1,hi]]){finPos.push(u,t,cross);finUV.push(u,t)}
+}
+finGeo.setAttribute('position',new THREE.Float32BufferAttribute(finPos,3));
+finGeo.setAttribute('uv',new THREE.Float32BufferAttribute(finUV,2));
+const finChunks=new Map();
+for(const r of roots){const x=Math.floor((r.wx+32)/8),z=Math.floor((r.wz+32)/8),key=x+','+z;if(!finChunks.has(key))finChunks.set(key,{x:x*8-32,z:z*8-32,ids:[]});const c=finChunks.get(key);c.ids.push(r.id%BURN_N,Math.floor(r.id/BURN_N))}
+const finMat=new THREE.ShaderMaterial({uniforms:grassUniforms,side:THREE.DoubleSide,vertexShader:sharedGLSL+`
+attribute vec2 rootId;
+varying vec4 b;varying vec2 root;varying vec2 vBlade;varying vec3 world;
+void main(){
+ b=getBurn(rootId);root=((rootId+.5)/512.-.5)*64.;
+ float seed=b.a;
+ if(length(cameraPosition.xz-root)>=11.+4.*seed){gl_Position=vec4(2.,2.,2.,1.);return;}
+ float t=position.y;float h=heightOf(seed)*heightBurn(b.g,seed);float a=seed*6.28318+position.z*1.5707963;
+ float width=mix(.024,.052,seed)*(1.-t*.88)*mix(1.,.42,b.g);
+ vec2 drift=bendOf(root,t,seed,b.g)+vec2(cos(a),sin(a))*position.x*width;
+ drift+=vec2(cos(seed*6.28),sin(seed*6.28))*t*t*smoothstep(.2,.95,b.g)*.075;
+ world=vec3(root.x+drift.x,.008+t*h,root.y+drift.y);
+ vBlade=uv;
+ gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+}
+`,fragmentShader:sharedGLSL+shadeEnd+`
+varying vec4 b;varying vec2 root;varying vec2 vBlade;varying vec3 world;
+void main(){
+ float jag=hash(root*23.+vec2(0.,floor(vBlade.y*36.)));
+ if(abs(vBlade.x)>1.-b.g*.32*jag)discard;
+ vec3 c=strandColor(vBlade.y,vBlade.x,b,b.a,root);
+ gl_FragColor=vec4(fogged(c,world),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}
+`});
+for(const c of finChunks.values()){
+ const geo=new THREE.InstancedBufferGeometry();
+ geo.setAttribute('position',finGeo.getAttribute('position'));geo.setAttribute('uv',finGeo.getAttribute('uv'));
+ geo.setAttribute('rootId',new THREE.InstancedBufferAttribute(new Float32Array(c.ids),2));geo.instanceCount=c.ids.length/2;
+ geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(c.x+4,.6,c.z+4),6.2);
+ c.mesh=new THREE.Mesh(geo,finMat);scene.add(c.mesh);
+}
+function visibleFinChunks(){for(const c of finChunks.values()){const dx=Math.max(c.x-camera.position.x,0,camera.position.x-(c.x+8)),dz=Math.max(c.z-camera.position.z,0,camera.position.z-(c.z+8));c.mesh.visible=dx*dx+dz*dz<16*16}}
+
+const dummy=new THREE.Object3D();
+let mapDirty=false,soilDirty=false,bladeTotal=roots.length,burnedBlades=0;
+function encodeBlade(r){const p=r.id*4;burnBytes[p]=Math.round(clamp(r.heat,0,1)*255);burnBytes[p+1]=Math.round(r.char*255);burnBytes[p+2]=Math.round(r.lit*(1-r.char)*255);mapDirty=true}
+function soilBurn(g,heat,char,ember){
+ const cx=Math.floor((g.x/64+.5)*SOIL_N),cz=Math.floor((g.z/64+.5)*SOIL_N);
+ for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
+  const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=SOIL_N||z>=SOIL_N)continue;
+  const v=Math.max(0,1-Math.hypot(dx,dz)/2.5),p=(z*SOIL_N+x)*4;
+  soilBytes[p]=Math.max(soilBytes[p],Math.round(heat*v*255));soilBytes[p+1]=Math.max(soilBytes[p+1],Math.round(char*v*255));soilBytes[p+2]=Math.max(soilBytes[p+2],Math.round(ember*v*255));
+ }soilDirty=true
+}
+function resetBurnMaps(){burnedBlades=0;soilBytes.fill(0);for(const r of roots){r.heat=r.char=r.lit=0;encodeBlade(r)};burnMap.needsUpdate=soilMap.needsUpdate=true;mapDirty=soilDirty=false}
+function refreshMaps(){if(mapDirty){burnMap.needsUpdate=true;mapDirty=false}if(soilDirty){soilMap.needsUpdate=true;soilDirty=false}}
 const ash=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x292724,roughness:1}),list.length*4);ash.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ash.count=0;ash.frustumCulled=false;scene.add(ash);
 function leaveAsh(g){for(let j=0;j<4;j++){dummy.position.set(g.x+rnd(-.35,.35),.032,g.z+rnd(-.35,.35));dummy.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));dummy.scale.set(rnd(.03,.13),rnd(.02,.055),rnd(.025,.10));dummy.updateMatrix();ash.setMatrixAt(ash.count++,dummy.matrix)}ash.instanceMatrix.needsUpdate=true}
 // Reusable particles: GPU point sprites with soft turbulent masks and age-based colors.
@@ -67,8 +211,8 @@ gunPart(new THREE.CylinderGeometry(.1,.1,.045,12),dark,.18,-.025,.21,Math.PI/2);
 const tip=new THREE.Object3D();tip.position.set(0,.025,-.71);gun.add(tip);
 const light=new THREE.PointLight(0xff7b1a,0,9,1.5);scene.add(light);
 let running=false,firing=false,started=false,keys={},yaw=0,pitch=-.12,cleared=0,active=0,sim=0,em=0,stepCount=0,joyX=0,joyY=0,lookId=null,lastLookX=0,lastLookY=0;const touch=matchMedia('(pointer:coarse)').matches;
-function updateHud(){let pc=Math.floor(cleared/list.length*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=cleared+' / '+list.length+' 株';$('status').textContent=cleared===list.length?'作業完了！ R で再配置':firing?'放射中':active>0?'燃え移り中':''}
-function reset(){cleared=active=sim=em=0;paintGround();ash.count=0;for(let i=0;i<list.length;i++){Object.assign(list[i],{state:0,heat:0,age:0,emission:0});setGrass(i)}grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);updateHud()}
+function updateHud(){let pc=Math.floor(burnedBlades/Math.max(1,bladeTotal)*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=burnedBlades.toLocaleString()+' / '+bladeTotal.toLocaleString()+' 本';$('status').textContent=burnedBlades===bladeTotal?'作業完了！ R で再配置':firing?'放射中':active>0?'燃え移り中':''}
+function reset(){cleared=active=sim=em=0;paintGround();ash.count=0;for(const g of list)Object.assign(g,{state:0,heat:0,age:0,emission:0,live:g.roots.length,out:0,warming:false});resetBurnMaps();flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);updateHud()}
 reset();
 function pause(){running=false;firing=false;keys={};joyX=joyY=0;$('menu').classList.remove('hidden');$('touch').classList.remove('playing');$('start').textContent=started?'作業再開 →':'作業開始 →';$('reset').classList.toggle('hidden',!started);if(document.pointerLockElement)document.exitPointerLock()}
 function start(){if(touch){running=true;started=true;$('menu').classList.add('hidden');$('touch').classList.add('playing')}else{try{const p=renderer.domElement.requestPointerLock();p?.catch(()=>{$('error').textContent='マウスロックが許可されませんでした。もう一度お試しください。'})}catch(e){$('error').textContent='マウスロックを利用できません。'}}}
@@ -85,12 +229,50 @@ let stickId=null;function stickMove(e){let b=$('stick').getBoundingClientRect();
 $('stick').onpointerdown=e=>{$('stick').setPointerCapture(e.pointerId);stickId=e.pointerId;stickMove(e)};$('stick').onpointermove=e=>{if(e.pointerId===stickId)stickMove(e)};$('stick').onpointerup=$('stick').onpointercancel=()=>{stickId=null;joyX=joyY=0;$('knob').style.transform='none'};
 $('fire').onpointerdown=e=>{$('fire').setPointerCapture(e.pointerId);firing=true};$('fire').onpointerup=$('fire').onpointercancel=()=>firing=false;
 const direction=new THREE.Vector3(),muzzle=new THREE.Vector3(),target=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
-function ignite(g){if(g.state!==0)return;g.state=1;g.age=0;g.emission=0;active++;scorch(g)}
-function simulation(dt){for(let i=0;i<list.length;i++){const g=list[i];if(g.state===0){g.heat=Math.max(0,g.heat-.17*dt);if(g.heat>=1)ignite(g)}else if(g.state===1){g.age+=dt;setGrass(i);if(g.age>=3.4){g.state=2;active--;cleared++;setGrass(i);leaveAsh(g);continue}if(g.age>.45){for(const n of g.neighbors){const other=list[n];if(other.state===0)other.heat+=dt*(.54+.44*(1-g.age/3.4))}}g.emission+=dt*(22-8*g.age/3.4);while(g.emission>=1){g.emission--;flames.spawn(g.x+rnd(-.27,.27),rnd(.16,.52),g.z+rnd(-.27,.27),rnd(-.34,.45),rnd(.9,2.4),rnd(-.3,.3),rnd(.28,.63),rnd(.55,1.05));if(Math.random()<.40)smoke.spawn(g.x+rnd(-.25,.25),rnd(.52,.9),g.z+rnd(-.25,.25),rnd(.1,.53),rnd(.6,1.3),rnd(-.2,.2),rnd(.42,.75),rnd(2.5,4.8));if(Math.random()<.23)sparks.spawn(g.x,.4,g.z,rnd(-.7,.9),rnd(1.4,3.1),rnd(-.6,.6),rnd(.025,.06),rnd(.55,1.4));}}}grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true}
+function ignite(g){if(g.state!==0)return;g.state=1;g.age=0;g.emission=0;active++}
+function simulation(dt){
+ // Ember and warmth channels fade; charcoal is persistent until reset.
+ if(active||soilDirty||firing){for(let p=0;p<soilBytes.length;p+=4){if(soilBytes[p]||soilBytes[p+2]){soilBytes[p]=Math.max(0,soilBytes[p]-3);soilBytes[p+2]=Math.max(0,soilBytes[p+2]-9);soilDirty=true}}}
+ for(const g of list){
+   if(g.state===2)continue;
+   if(g.state===0){
+     g.heat=Math.max(0,g.heat-.17*dt);
+     if(g.heat>=1)ignite(g);
+     if(g.state===0){if(g.heat>0||g.warming){g.warming=false;for(const r of g.roots){r.heat=Math.max(0,r.heat-dt*.18);if(r.heat>0||burnBytes[r.id*4]){encodeBlade(r);g.warming=true}}}continue}
+   }
+   g.age+=dt;let sum=0,glow=0,unfinished=0;
+   for(const r of g.roots){
+    if(r.char>=1){sum+=1;continue;}
+    // Independent delay, accumulated exposure and consumption for each strand.
+    const delay=.12+(r.seed/255)*1.16;
+    if(g.age>delay||r.heat>.60)r.lit=clamp(r.lit+dt*2.2,0,1);
+    r.heat=clamp(r.heat+dt*r.lit*.8,0,1);
+    r.char=clamp(r.char+dt*r.lit*(.38/r.resistance),0,1);
+    if(r.char>=1){burnedBlades++;r.lit=0;r.heat=0}else unfinished++;
+    sum+=r.char;glow+=r.lit*(1-r.char);encodeBlade(r);
+   }
+   g.out=g.roots.length-unfinished;
+   const progress=g.roots.length?sum/g.roots.length:1;
+   soilBurn(g,Math.min(1,g.age),progress,g.roots.length?glow/g.roots.length:0);
+   if(g.age>.35&&g.age<3.8)for(const n of g.neighbors){const other=list[n];if(other.state===0)other.heat+=dt*(.54+.44*(1-Math.min(1,g.age/3.8)))}
+   if(!unfinished){g.state=2;active--;cleared++;leaveAsh(g);continue}
+   g.emission+=dt*(23*Math.max(.08,1-progress));while(g.emission>=1){g.emission--;const burning=g.roots[Math.floor(rnd(0,g.roots.length))];if(!burning||burning.char>=1||burning.lit<.1)continue;
+    const x=burning.wx,z=burning.wz;
+    flames.spawn(x,rnd(.10,.42),z,rnd(-.34,.45),rnd(.9,2.4),rnd(-.3,.3),rnd(.28,.63),rnd(.55,1.05));
+    if(Math.random()<.48)smoke.spawn(x,rnd(.42,.8),z,rnd(.1,.53),rnd(.6,1.3),rnd(-.2,.2),rnd(.42,.75),rnd(2.5,4.8));
+    if(Math.random()<.25)sparks.spawn(x,.4,z,rnd(-.7,.9),rnd(1.4,3.1),rnd(-.6,.6),rnd(.025,.06),rnd(.55,1.4));
+   }
+ }
+ // Let the last glowing ground cells decay even after the final strand is gone.
+ for(let p=0;p<soilBytes.length;p+=4){if(soilBytes[p]||soilBytes[p+2]){soilBytes[p]=Math.max(0,soilBytes[p]-2);soilBytes[p+2]=Math.max(0,soilBytes[p+2]-5);soilDirty=true}}
+ refreshMaps();
+}
 function spray(dt){camera.getWorldDirection(direction);tip.getWorldPosition(muzzle);em+=dt*240;while(em>=1){em--;let k=rnd(.4,1),sp=rnd(8,15),spread=rnd(.2,1.15);flames.spawn(muzzle.x,muzzle.y,muzzle.z,direction.x*sp+rnd(-spread,spread),direction.y*sp+rnd(-spread,spread)+.48,direction.z*sp+rnd(-spread,spread),rnd(.21,.42),rnd(.22,.53)*k);if(Math.random()<.16)sparks.spawn(muzzle.x,muzzle.y,muzzle.z,direction.x*sp+rnd(-1,1),direction.y*sp+1,direction.z*sp+rnd(-1,1),.045,rnd(.25,.7))}
-for(const g of list){if(g.state!==0)continue;target.set(g.x-muzzle.x,.45*g.scale-muzzle.y,g.z-muzzle.z);const along=target.dot(direction);if(along>.1&&along<6.1&&target.lengthSq()-along*along<(0.27+along*.23)**2){g.heat+=dt*4.8;}}
+for(const g of list){if(g.state===2)continue;target.set(g.x-muzzle.x,.45-muzzle.y,g.z-muzzle.z);const along=target.dot(direction);if(along<-.65||along>6.8||target.lengthSq()-along*along>(1.1+Math.max(0,along)*.23)**2)continue;
+ let exposure=0;for(const r of g.roots){if(r.char>=1)continue;target.set(r.wx-muzzle.x,(.25+r.seed/255*.6)-muzzle.y,r.wz-muzzle.z);const a=target.dot(direction);if(a<=.1||a>6.1)continue;const radial=Math.sqrt(Math.max(0,target.lengthSq()-a*a));const edge=.27+a*.23;if(radial>=edge)continue;const strength=1-radial/edge;r.heat=clamp(r.heat+dt*(1.2+strength*3.6),0,1);g.warming=true;exposure=Math.max(exposure,strength);encodeBlade(r)}if(g.state===0)g.heat+=dt*4.8*exposure;
+}
 }
 let last=performance.now(),hudTime=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),speed=keys.ShiftLeft?6.5:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);if(firing)spray(dt);light.intensity=firing?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}flames.step(dt);smoke.step(dt);sparks.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}renderer.render(scene,camera)}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;grassUniforms.time.value=now*.001;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),speed=keys.ShiftLeft?6.5:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);if(firing)spray(dt);light.intensity=firing?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}flames.step(dt);smoke.step(dt);sparks.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}visibleFinChunks();renderer.render(scene,camera)}
 requestAnimationFrame(frame);addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();for(const p of [flames,smoke,sparks])p.mat.uniforms.screen.value=innerHeight*renderer.getPixelRatio()});
 </script></body></html>
