@@ -22,11 +22,23 @@
 #targetMarker::after{content:'';width:1px;height:17px;background:linear-gradient(#c6f790,#c6f79000)}
 @media(max-width:700px), (pointer:coarse){#mapPanel{width:148px;right:12px;top:128px;padding:7px}#mapTitle{font-size:10px}#mapRemain{font-size:9px}#legend{gap:6px;font-size:8px}#navGuide{top:93px;left:12px;transform:none;min-width:0;padding:6px 8px;gap:6px}#guideArrow{width:24px;height:24px;flex-basis:24px;font-size:18px}#guideDistance{font-size:14px}#guideDirection{font-size:9px}#guideLabel{font-size:9px}#pause{top:157px;right:auto;left:12px}}
 @media(max-height:520px) and (pointer:coarse){#mapPanel{width:132px;top:110px;right:8px}#navGuide{top:63px}#pause{top:115px}}
+
+#combatPanel{position:absolute;left:24px;top:84px;width:214px;padding:12px;min-width:0;border-color:#d1e99442}
+#combatPanel .statline{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:750;letter-spacing:.06em;color:#e4ebd9}
+#combatPanel .statline strong{font-size:13px;color:#fff}
+.meter{height:5px;margin:4px 0 9px;background:#ffffff18;border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;width:100%;border-radius:5px;transition:width .13s linear}
+#hpBar{background:#91df74}#heatBar{background:#ff963f;width:0}#staminaBar{background:#73b9ed}
+#roundInfo{font-size:11px;display:flex;justify-content:space-between;color:#ffe3b3;margin:8px 0 3px}#combatScore{font-size:21px;font-weight:900;color:#ffe4a5;font-variant-numeric:tabular-nums}#waveTip{font-size:10px;color:#cbd7bb;line-height:1.5}
+#combatNotice{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);text-align:center;font-size:14px;font-weight:900;color:#fff3c1;text-shadow:0 2px 6px #000;background:#171f1bd9;border:1px solid #cdd3ab33;border-radius:8px;padding:9px 14px;max-width:90vw;white-space:normal}
+#dangerEdge{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 35px #b2ca3280;opacity:0;transition:opacity .12s}
+#resultOverlay{position:fixed;inset:0;background:#101911c9;display:grid;place-items:center;padding:20px;z-index:5}#resultOverlay h2{font-size:33px;margin:10px 0;color:#ffbd70}#resultOverlay p{line-height:1.7;color:#dce4c9}#resultStats{font-size:16px;line-height:1.9;margin:16px 0}#resultOverlay .primary{margin-top:16px}
+@media(max-width:700px),(pointer:coarse){#combatPanel{left:12px;top:53px;width:146px;padding:7px}#combatPanel .statline{font-size:9px}#combatPanel .statline strong{font-size:11px}.meter{height:4px;margin:3px 0 5px}#combatScore{font-size:17px}#waveTip{font-size:9px}#navGuide{top:205px;left:12px}#pause{top:12px;left:calc(50% - 17px);right:auto;padding:7px}#combatNotice{bottom:148px;font-size:12px}}
+@media(max-height:530px) and (pointer:coarse){#combatPanel{top:44px;width:139px}#navGuide{top:auto;bottom:8px;left:50%;transform:translateX(-50%)}#combatNotice{bottom:66px}#mapPanel{top:98px}}
 </style></head><body>
-<div id="hud"><header><div class="brand">WEED INCINERATOR<b>雑草焼却局</b></div><div class="panel"><div class="stats"><div><div class="label">焼却済み</div><strong id="percent">0%</strong></div><div><div class="label">燃焼中</div><strong class="burn" id="active">0</strong></div></div><div class="progress"><i id="bar"></i></div><div class="small" id="count">0 / 0</div></div></header><section class="panel" id="mapPanel" aria-label="未焼却の草の地図"><div id="mapTitle">残草レーダー <span id="mapRemain"></span></div><canvas id="radar" width="384" height="384" aria-label="緑は未焼却、橙は燃焼中、白い矢印は現在地"></canvas><div id="legend"><span><i style="background:#a8ef79"></i>未焼却</span><span><i style="background:#ff9445"></i>燃焼中</span><span><i style="background:#647064"></i>完了</span></div></section><div id="navGuide"><span id="guideArrow">↑</span><div><div id="guideLabel">最寄りの未焼却草</div><div id="guideDistance">—</div><div id="guideDirection">探索中</div></div></div><div id="targetMarker" class="hidden"><span>未焼却</span><i></i></div><div id="cross"></div><div id="status"></div><div class="bottom"><div class="panel small"><span class="badge">作業区域 / FIELD 01</span><br>WASD 移動 · マウス 視点<br>左クリック 放射 · Shift ダッシュ</div><div class="panel"><div class="label">燃料</div><div style="font-size:24px;font-weight:800">∞ <small style="font-size:11px">UNLIMITED</small></div><div class="small">ESC 一時停止 · R 再配置</div></div></div></div>
+<div id="dangerEdge"></div><div id="hud"><header><div class="brand">WEED INCINERATOR<b>雑草焼却局</b></div><div class="panel"><div class="stats"><div><div class="label">除草済み</div><strong id="percent">0%</strong></div><div><div class="label">燃焼中</div><strong class="burn" id="active">0</strong></div></div><div class="progress"><i id="bar"></i></div><div class="small" id="count">0 / 0</div></div></header><section class="panel" id="combatPanel"><div id="roundInfo"><span id="waveLabel">WAVE 0 / 5</span><span id="enemyCount">敵 0</span></div><div class="statline"><span>耐久力</span><strong id="hpLabel">100</strong></div><div class="meter"><i id="hpBar"></i></div><div class="statline"><span>装置熱</span><strong id="heatLabel">0%</strong></div><div class="meter"><i id="heatBar"></i></div><div class="statline"><span>ダッシュ</span><strong id="staminaLabel">100%</strong></div><div class="meter"><i id="staminaBar"></i></div><div class="label">SCORE</div><div id="combatScore">0</div><div id="waveTip">侵攻まで 8秒</div></section><div id="combatNotice" class="hidden"></div><section class="panel" id="mapPanel" aria-label="未焼却の草の地図"><div id="mapTitle">残草レーダー <span id="mapRemain"></span></div><canvas id="radar" width="384" height="384" aria-label="緑は未除草、橙は燃焼中、桃は星人、紫は毒、白い矢印は現在地"></canvas><div id="legend"><span><i style="background:#a8ef79"></i>未焼却</span><span><i style="background:#ff9445"></i>燃焼中</span><span><i style="background:#647064"></i>完了</span></div><div style="font-size:9px;text-align:center;margin-top:4px;color:#e4c1f5">紫：毒エリア · 桃：星人</div></section><div id="navGuide"><span id="guideArrow">↑</span><div><div id="guideLabel">最寄りの未焼却草</div><div id="guideDistance">—</div><div id="guideDirection">探索中</div></div></div><div id="targetMarker" class="hidden"><span>未焼却</span><i></i></div><div id="cross"></div><div id="status"></div><div class="bottom"><div class="panel small"><span class="badge">作業区域 / FIELD 01</span><br>WASD 移動 · マウス 視点<br>左クリック 放射 · Shift ダッシュ（スタミナ）</div><div class="panel"><div class="label">放射装置</div><div style="font-size:16px;font-weight:800">連続放射で過熱</div><div class="small">ESC 一時停止 · R 再配置</div></div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="fire">🔥</button><button id="pause">Ⅱ</button></div>
-<div id="menu"><div class="card"><div class="tag">FIELD MAINTENANCE SIMULATOR / LIGHT & WIND</div><h1>雑草焼却局<span>WEED INCINERATOR</span></h1><p>敵はいない。雑草だけ。<br>炎の連鎖、煙、焦げ跡を眺めながら、荒れ地を焼き尽くせ。</p><div class="controls"><div><kbd>W A S D</kbd> 移動</div><div><kbd>マウス</kbd> 視点</div><div><kbd>左クリック</kbd> 放射</div><div><kbd>R</kbd> 再配置</div></div><button class="secondary" id="quality" style="margin-top:0;margin-bottom:9px">画質：高（光線・深度効果）</button><button class="primary" id="start">作業開始 →</button><button class="secondary hidden" id="reset">荒れ地を再配置</button><p id="error"></p></div></div>
-<script type="module">
+<div id="menu"><div class="card"><div class="tag">FIELD DEFENSE / INVASION EDITION</div><h1>雑草焼却局<span>WEED INCINERATOR</span></h1><p>草植え星人が侵略してくる！ 倒すと有毒な雲で草が一掃されるが、巻き込まれるな。<br>全5波を迎撃し、残草ゼロを目指せ。</p><div class="controls"><div><kbd>W A S D</kbd> 移動</div><div><kbd>マウス</kbd> 視点</div><div><kbd>左クリック</kbd> 放射</div><div><kbd>R</kbd> 再配置</div></div><button class="secondary" id="quality" style="margin-top:0;margin-bottom:9px">画質：高（光線・深度効果）</button><button class="primary" id="start">作業開始 →</button><button class="secondary hidden" id="reset">荒れ地を再配置</button><p id="error"></p></div></div>
+<div id="resultOverlay" class="hidden"><div class="card"><div class="tag">FIELD DEFENSE REPORT</div><h2 id="resultTitle">作業完了</h2><p id="resultMessage"></p><div id="resultStats"></div><button id="restart" class="primary">もう一度出撃 →</button></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const $=id=>document.getElementById(id), rnd=(a=0,b=1)=>a+Math.random()*(b-a), clamp=THREE.MathUtils.clamp;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#a9b9bb');scene.fog=new THREE.FogExp2('#a9b9bb',.017);
@@ -101,7 +113,7 @@ function renderFrame(){
  scene.background=bg;camera.layers.set(0);renderer.autoClear=true;
  renderer.setRenderTarget(null);quad.material=finalMat;renderer.render(quadScene,quadCamera);
 }
-function setQuality(high){qualityValue.value=high?1:0;renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.35:1));renderer.setSize(innerWidth,innerHeight);resizeEffects();$('quality').textContent=high?'画質：高（光線・深度効果）':'画質：軽量（深度効果）';for(const p of [flames,smoke,sparks])p.mat.uniforms.screen.value=screenSize.y}
+function setQuality(high){qualityValue.value=high?1:0;renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.35:1));renderer.setSize(innerWidth,innerHeight);resizeEffects();$('quality').textContent=high?'画質：高（光線・深度効果）':'画質：軽量（深度効果）';for(const p of [flames,smoke,sparks,toxic])p.mat.uniforms.screen.value=screenSize.y}
 
 const floorSize=64, edge=28, groundCanvas=document.createElement('canvas');groundCanvas.width=groundCanvas.height=1024;const gc=groundCanvas.getContext('2d');const tile=new THREE.CanvasTexture(groundCanvas);tile.colorSpace=THREE.SRGBColorSpace;tile.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 function paintGround(){gc.fillStyle='#6d6749';gc.fillRect(0,0,1024,1024);for(let i=0;i<31000;i++){const x=rnd(0,1024),y=rnd(0,1024),s=rnd(1,7);gc.fillStyle=['#887d59','#575a3c','#756d4d','#4d5035','#968768'][i%5];gc.globalAlpha=rnd(.12,.6);gc.fillRect(x,y,s,rnd(1,4));}gc.globalAlpha=1;tile.needsUpdate=true}
@@ -204,7 +216,7 @@ vec3 strandColor(float t,float lateral,vec4 b,float seed,vec2 root){
  vec3 c=mix(base,vec3(.38,.21,.047)*(0.65+grain*.45),dry);
  c=mix(c,vec3(.017,.012,.009)*(.6+grain*1.1),ch);
  float glow=pow(b.b,1.5)*smoothstep(.27,.7,grain)*smoothstep(.20,.75,t)*(1.-smoothstep(.65,1.,b.g));
- return c+vec3(2.5,.35,.028)*glow;
+ if(b.g>.995&&b.r>.97&&b.b<.01)c=mix(vec3(.11,.10,.025),vec3(.30,.25,.065),grain);return c+vec3(2.5,.35,.028)*glow;
 }
 `;
 const shadeEnd=`
@@ -315,10 +327,10 @@ function soilBurn(g,heat,char,ember){
 }
 function resetBurnMaps(){burnedBlades=0;soilBytes.fill(0);for(const r of roots){r.heat=r.char=r.lit=0;encodeBlade(r)};burnMap.needsUpdate=soilMap.needsUpdate=true;mapDirty=soilDirty=false}
 function refreshMaps(){if(mapDirty){burnMap.needsUpdate=true;mapDirty=false}if(soilDirty){soilMap.needsUpdate=true;soilDirty=false}}
-const ash=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x292724,roughness:1}),list.length*4);ash.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ash.count=0;ash.frustumCulled=false;scene.add(ash);
-function leaveAsh(g){for(let j=0;j<4;j++){dummy.position.set(g.x+rnd(-.35,.35),.032,g.z+rnd(-.35,.35));dummy.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));dummy.scale.set(rnd(.03,.13),rnd(.02,.055),rnd(.025,.10));dummy.updateMatrix();ash.setMatrixAt(ash.count++,dummy.matrix)}ash.instanceMatrix.needsUpdate=true}
+const ashCapacity=list.length*4;let ashWrite=0;const ash=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x292724,roughness:1}),ashCapacity);ash.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ash.count=0;ash.frustumCulled=false;scene.add(ash);
+function leaveAsh(g){for(let j=0;j<4;j++){dummy.position.set(g.x+rnd(-.35,.35),.032,g.z+rnd(-.35,.35));dummy.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));dummy.scale.set(rnd(.03,.13),rnd(.02,.055),rnd(.025,.10));dummy.updateMatrix();ash.setMatrixAt(ashWrite++%ashCapacity,dummy.matrix);ash.count=Math.min(ashCapacity,ashWrite)}ash.instanceMatrix.needsUpdate=true}
 // Reusable particles: GPU point sprites with soft turbulent masks and age-based colors.
-class Particles{constructor(cap,kind){this.cap=cap;this.kind=kind;this.items=[];this.pos=new Float32Array(cap*3);this.data=new Float32Array(cap*3);this.geo=new THREE.BufferGeometry();this.geo.setAttribute('position',new THREE.BufferAttribute(this.pos,3).setUsage(THREE.DynamicDrawUsage));this.geo.setAttribute('data',new THREE.BufferAttribute(this.data,3).setUsage(THREE.DynamicDrawUsage));this.geo.setDrawRange(0,0);this.mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:kind===1?THREE.NormalBlending:THREE.AdditiveBlending,uniforms:{kind:{value:kind},screen:{value:screenSize.y},depthMap:{value:opaqueRT.depthTexture},resolution:{value:screenSize},time:skyTime},vertexShader:`
+class Particles{constructor(cap,kind){this.cap=cap;this.kind=kind;this.items=[];this.pos=new Float32Array(cap*3);this.data=new Float32Array(cap*3);this.geo=new THREE.BufferGeometry();this.geo.setAttribute('position',new THREE.BufferAttribute(this.pos,3).setUsage(THREE.DynamicDrawUsage));this.geo.setAttribute('data',new THREE.BufferAttribute(this.data,3).setUsage(THREE.DynamicDrawUsage));this.geo.setDrawRange(0,0);this.mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:(kind===1||kind===3)?THREE.NormalBlending:THREE.AdditiveBlending,uniforms:{kind:{value:kind},screen:{value:screenSize.y},depthMap:{value:opaqueRT.depthTexture},resolution:{value:screenSize},time:skyTime},vertexShader:`
 attribute vec3 data; varying vec3 v; uniform float screen; void main(){v=data;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(data.x*screen/max(0.3,-mv.z),1.,170.);}`,fragmentShader:depthGLSL+noiseGLSL+`
 varying vec3 v; uniform float kind,time;uniform sampler2D depthMap;uniform vec2 resolution;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -326,12 +338,12 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 void main(){vec2 p=gl_PointCoord*2.-1.;float n=fbm(p*3.8+vec2(v.z*19.,v.y*4.-time*.4));float d=length(p*vec2(1.,kind<.5?.79:.93));float mask=1.-smoothstep(.15,1.,d+(n-.48)*.65);float t=v.y;float a=mask*(1.-smoothstep(.45,1.,t));vec3 c;
 if(kind<.5){c=mix(vec3(1.,.95,.44),vec3(1.,.26,.015),smoothstep(0.,.5,t+d*.35));c=mix(c,vec3(.57,.045,.002),smoothstep(.55,1.,t));c*=2.0+1.8*(1.-t)*mask;a*=.86;}
 else if(kind<1.5){c=mix(vec3(.035,.028,.022),vec3(.23,.21,.18),t);c*=.65+.55*n+.33*smoothstep(-.2,.7,-p.x-p.y*.45);a*=smoothstep(0.,.13,t)*.44;}
-else{c=vec3(1.,.46,.06);a=pow(max(0.,1.-d),2.)*(1.-t);}
-float sceneZ=linearDepth(texture2D(depthMap,gl_FragCoord.xy/resolution).r);float partZ=linearDepth(gl_FragCoord.z);float softness=max(.10,v.x*(kind==1.0?.72:.30));a*=smoothstep(0.,softness,sceneZ-partZ);if(a<.005)discard;gl_FragColor=vec4(c,a);}`});this.mesh=new THREE.Points(this.geo,this.mat);this.mesh.frustumCulled=false;this.mesh.layers.set(1);this.mesh.renderOrder=kind===1?3:2;scene.add(this.mesh)}
+else if(kind<2.5){c=vec3(1.,.46,.06);a=pow(max(0.,1.-d),2.)*(1.-t);}else{c=mix(vec3(.29,.06,.45),vec3(.46,.78,.11),n);a*=smoothstep(0.,.12,t)*.52;}
+float sceneZ=linearDepth(texture2D(depthMap,gl_FragCoord.xy/resolution).r);float partZ=linearDepth(gl_FragCoord.z);float softness=max(.10,v.x*((kind==1.0||kind==3.0)?.72:.30));a*=smoothstep(0.,softness,sceneZ-partZ);if(a<.005)discard;gl_FragColor=vec4(c,a);}`});this.mesh=new THREE.Points(this.geo,this.mat);this.mesh.frustumCulled=false;this.mesh.layers.set(1);this.mesh.renderOrder=kind===3?4:kind===1?3:2;scene.add(this.mesh)}
 spawn(x,y,z,vx,vy,vz,size,life){if(this.items.length>=this.cap)return;this.items.push({x,y,z,vx,vy,vz,size,life,age:0,seed:Math.random()})}
-step(dt){for(let i=this.items.length-1;i>=0;i--){const p=this.items[i];p.age+=dt;if(p.age>=p.life){this.items[i]=this.items.at(-1);this.items.pop();continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(this.kind===1){const t=skyTime.value,wx=.65+.35*Math.sin(p.z*.12+t*.8)+.22*Math.sin(p.x*.62-p.z*.4+t*1.4+p.seed*3),wz=.39+.25*Math.cos(p.x*.16-t*.43)+.14*Math.sin(p.z*.7+t*1.2);p.vx+=(wx-p.vx)*dt*.52;p.vz+=(wz-p.vz)*dt*.52;p.vy*=Math.pow(.88,dt)}else if(this.kind===2)p.vy-=1.9*dt;}if(this.kind===1)this.items.sort((a,b)=>((b.x-camera.position.x)**2+(b.z-camera.position.z)**2+(b.y-camera.position.y)**2)-((a.x-camera.position.x)**2+(a.z-camera.position.z)**2+(a.y-camera.position.y)**2));let i=0;for(const p of this.items){const t=p.age/p.life;this.pos.set([p.x,p.y,p.z],i*3);this.data.set([p.size*(this.kind===1?1+t*2.1:this.kind===0?1+t*.55:1),t,p.seed],i*3);i++}this.geo.setDrawRange(0,i);this.geo.attributes.position.needsUpdate=true;this.geo.attributes.data.needsUpdate=true}
+step(dt){for(let i=this.items.length-1;i>=0;i--){const p=this.items[i];p.age+=dt;if(p.age>=p.life){this.items[i]=this.items.at(-1);this.items.pop();continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(this.kind===1||this.kind===3){const t=skyTime.value,wx=.65+.35*Math.sin(p.z*.12+t*.8)+.22*Math.sin(p.x*.62-p.z*.4+t*1.4+p.seed*3),wz=.39+.25*Math.cos(p.x*.16-t*.43)+.14*Math.sin(p.z*.7+t*1.2);p.vx+=(wx-p.vx)*dt*.52;p.vz+=(wz-p.vz)*dt*.52;p.vy*=Math.pow(.88,dt)}else if(this.kind===2)p.vy-=1.9*dt;}if(this.kind===1||this.kind===3)this.items.sort((a,b)=>((b.x-camera.position.x)**2+(b.z-camera.position.z)**2+(b.y-camera.position.y)**2)-((a.x-camera.position.x)**2+(a.z-camera.position.z)**2+(a.y-camera.position.y)**2));let i=0;for(const p of this.items){const t=p.age/p.life;this.pos.set([p.x,p.y,p.z],i*3);this.data.set([p.size*((this.kind===1||this.kind===3)?1+t*2.1:this.kind===0?1+t*.55:1),t,p.seed],i*3);i++}this.geo.setDrawRange(0,i);this.geo.attributes.position.needsUpdate=true;this.geo.attributes.data.needsUpdate=true}
 clear(){this.items=[];this.geo.setDrawRange(0,0)}}
-const flames=new Particles(5200,0), smoke=new Particles(2300,1), sparks=new Particles(1600,2);
+const flames=new Particles(5200,0), smoke=new Particles(2300,1), sparks=new Particles(1600,2),toxic=new Particles(1850,3);
 const gun=new THREE.Group();camera.add(gun);gun.position.set(.37,-.31,-.67);
 const metal=new THREE.MeshStandardMaterial({color:0x303a38,metalness:.63,roughness:.37}),olive=new THREE.MeshStandardMaterial({color:0x6d7652,roughness:.75}),dark=new THREE.MeshStandardMaterial({color:0x151c1c,roughness:.9}),orange=new THREE.MeshStandardMaterial({color:0xd17b28,roughness:.5});
 function gunPart(geo,mat,x,y,z,rx=0){let m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.x=rx;gun.add(m);return m}
@@ -352,6 +364,168 @@ function updateFireLighting(){
  for(let i=0;i<patchLights.length;i++){const l=patchLights[i],g=near[i]?.g;if(g){l.position.set(g.x,.6,g.z);l.intensity=4.5*(1-Math.min(.85,g.out/Math.max(1,g.roots.length)));fireUniforms[i+1].set(l.position.x,l.position.y,l.position.z,l.intensity*.58)}else{l.intensity=0;fireUniforms[i+1].w=0}}
 }
 let running=false,firing=false,started=false,keys={},yaw=0,pitch=-.12,cleared=0,active=0,sim=0,em=0,stepCount=0,joyX=0,joyY=0,lookId=null,lastLookX=0,lastLookY=0;const touch=matchMedia('(pointer:coarse)').matches;
+
+ // INVASION EDITION: fictional arcade enemies, resources, telegraphed danger and finite waves.
+const WAVE_TIMES=[8,25,42,59,76],enemies=[],zones=[],pickups=[];
+let health=100,weaponHeat=0,stamina=100,overheated=false,usedFire=false,elapsed=0,nextWaveAt=8,wave=0,score=0,defeated=0,wilted=0,regrown=0,combo=0,lastKill=-99,noticeUntil=0,ended=false,damageFlash=0;
+const alienAim=new THREE.Vector3(),alienFacing=new THREE.Vector3();
+const alienGeo={body:new THREE.SphereGeometry(1,16,12),head:new THREE.SphereGeometry(1,16,12),eye:new THREE.SphereGeometry(1,12,8),limb:new THREE.CapsuleGeometry(.11,.25,4,8),antenna:new THREE.CylinderGeometry(.035,.035,.32,8),pack:new THREE.BoxGeometry(.48,.53,.36),ring:new THREE.RingGeometry(.92,1,64),bar:new THREE.PlaneGeometry(1,.09),pickup:new THREE.OctahedronGeometry(.27)};
+const alienSkin=new THREE.MeshStandardMaterial({color:0x759d43,roughness:.6,emissive:0x304b12,emissiveIntensity:.18});
+const alienDark=new THREE.MeshStandardMaterial({color:0x292a43,roughness:.68}),alienEye=new THREE.MeshStandardMaterial({color:0xddfc90,emissive:0xcaee72,emissiveIntensity:.65,roughness:.3}),alienPack=new THREE.MeshStandardMaterial({color:0xa171c6,roughness:.42,metalness:.18}),alienPupil=new THREE.MeshBasicMaterial({color:0x182422});
+function alienPart(group,geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);group.add(m);return m}
+function makeRing(x,z,r,color,opacity=.7){
+ const m=new THREE.Mesh(alienGeo.ring,new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,depthTest:false,side:THREE.DoubleSide,toneMapped:false}));m.rotation.x=-Math.PI/2;m.scale.set(r,r,r);m.position.set(x,.075,z);m.renderOrder=11;scene.add(m);return m
+}
+function createAlien(x,z,stage){
+ const model=new THREE.Group(),skin=alienSkin.clone(),body=new THREE.Group();model.position.set(x,0,z);scene.add(model);model.add(body);
+ alienPart(body,alienGeo.body,skin,0,.72,0,.34,.48,.28);
+ alienPart(body,alienGeo.head,skin,0,1.30,.035,.43,.34,.36);
+ for(const side of [-1,1]){
+  alienPart(body,alienGeo.eye,alienEye,side*.17,1.36,.30,.125,.145,.095);
+  alienPart(body,alienGeo.eye,alienPupil,side*.17,1.36,.377,.055,.075,.035);
+  const a=alienPart(body,alienGeo.antenna,alienDark,side*.15,1.60,0);a.rotation.z=side*.35;
+  alienPart(body,alienGeo.eye,alienEye,side*.21,1.80,0,.075,.075,.075);
+ }
+ alienPart(body,alienGeo.pack,alienPack,0,.84,-.31);
+ const limbs=[];for(const side of [-1,1]){
+ const arm=alienPart(body,alienGeo.limb,skin,side*.36,.78,0);arm.rotation.z=side*-.32;
+ const leg=alienPart(body,alienGeo.limb,alienDark,side*.17,.24,0);limbs.push(arm,leg)}
+ const bar=new THREE.Group();const bg=alienPart(bar,alienGeo.bar,new THREE.MeshBasicMaterial({color:0x18251b,depthTest:false}),0,0,0);
+ const fill=alienPart(bar,alienGeo.bar,new THREE.MeshBasicMaterial({color:0xceed75,depthTest:false}),0,0,.01);bar.renderOrder=12;bg.renderOrder=12;fill.renderOrder=13;scene.add(bar);
+ const ring=makeRing(x,z,5,0xe6a0ff,.45);ring.visible=false;
+ const maxHp=86+stage*9,e={model,body,skin,limbs,bar,fill,ring,x,z,hp:maxHp,maxHp,stage,phase:rnd(0,6.28),cool:1.1,windup:0,plantTime:0,plantTarget:null,think:0,hit:0,dead:false};
+ enemies.push(e);return e
+}
+function removeAlien(e){scene.remove(e.model,e.bar,e.ring);e.skin.dispose();e.ring.material.dispose();for(const m of e.bar.children)m.material.dispose()}
+function showNotice(msg,seconds=2.2){$('combatNotice').textContent=msg;$('combatNotice').classList.remove('hidden');noticeUntil=elapsed+seconds}
+function resetCombat(){
+ for(const e of enemies)removeAlien(e);for(const z of zones){scene.remove(z.ring,z.fill);z.ring.material.dispose();z.fill.material.dispose()}for(const p of pickups){scene.remove(p.mesh);p.mesh.material.dispose()}
+ enemies.length=zones.length=pickups.length=0;health=stamina=100;weaponHeat=0;overheated=usedFire=ended=false;elapsed=wave=score=defeated=wilted=regrown=combo=0;lastKill=-99;damageFlash=0;noticeUntil=0;nextWaveAt=WAVE_TIMES[0];
+ $('resultOverlay').classList.add('hidden');$('combatNotice').classList.add('hidden');$('dangerEdge').style.opacity='0';toxic.clear()
+}
+function spawnWave(){
+ wave++;nextWaveAt=elapsed+17;for(let i=0;i<wave;i++){
+  let x,z;for(let q=0;q<12;q++){const a=rnd(0,6.28);x=Math.cos(a)*25;z=Math.sin(a)*25;if(Math.hypot(x-camera.position.x,z-camera.position.z)>13)break}
+  createAlien(x,z,wave)
+ }showNotice('WAVE '+wave+' / '+WAVE_TIMES.length+'　草植え星人が侵入！',3)
+}
+function inPoison(x,z){return zones.some(p=>p.life>0&&Math.hypot(x-p.x,z-p.z)<p.radius)}
+function restorePatch(g){
+ if(!g||g.state!==2||!g.roots.length||inPoison(g.x,g.z))return false;
+ for(const r of g.roots){if(r.char>=1)burnedBlades--;r.char=r.heat=r.lit=0;encodeBlade(r)}
+ Object.assign(g,{state:0,age:0,heat:0,emission:0,out:0,warming:false});cleared=Math.max(0,cleared-1);regrown++;return true
+}
+function plantAt(g){
+ if(!restorePatch(g))return 0;
+ let n=1;for(const id of g.neighbors){if(n>=3)break;if(restorePatch(list[id]))n++}refreshMaps();return n
+}
+function wiltPatch(g){
+ if(g.state===2||!g.roots.length)return false;
+ if(g.state===1)active=Math.max(0,active-1);
+ for(const r of g.roots){if(r.char<1)burnedBlades++;r.char=1;r.heat=1;r.lit=0;encodeBlade(r)}
+ Object.assign(g,{state:2,age:0,heat:0,out:g.roots.length,warming:false});cleared++;wilted++;return true
+}
+function wipeZone(z){
+ let n=0;for(const g of list){if((g.x-z.x)**2+(g.z-z.z)**2<=z.radius*z.radius&&wiltPatch(g))n++}
+ if(n)refreshMaps();return n
+}
+function poisonZone(x,z){
+ const radius=5.0,ring=makeRing(x,z,radius,0xd9a2ff,.82);
+ const fill=new THREE.Mesh(new THREE.CircleGeometry(radius,48),new THREE.MeshBasicMaterial({color:0x9a42c4,transparent:true,opacity:.15,depthWrite:false,side:THREE.DoubleSide}));fill.rotation.x=-Math.PI/2;fill.position.set(x,.035,z);scene.add(fill);
+ const p={x,z,radius,life:5.2,ring,fill,emit:0};zones.push(p);
+ for(let i=0;i<85;i++){const a=rnd(0,6.28),r=radius*rnd(.15,.9);toxic.spawn(x+Math.cos(a)*r,rnd(.12,.8),z+Math.sin(a)*r,Math.cos(a)*rnd(.1,1),rnd(.18,.85),Math.sin(a)*rnd(.1,1),rnd(.5,1.1),rnd(1.4,3.2))}
+ return wipeZone(p)
+}
+function createPickup(x,z){
+ const mesh=new THREE.Mesh(alienGeo.pickup,new THREE.MeshStandardMaterial({color:0x8cfcbd,emissive:0x73ffb2,emissiveIntensity:1.4,roughness:.4}));mesh.position.set(x,.6,z);scene.add(mesh);pickups.push({x,z,mesh,life:14})
+}
+function killAlien(e){
+ if(e.dead)return;e.dead=true;defeated++;const n=poisonZone(e.x,e.z);
+ combo=elapsed-lastKill<=10?Math.min(5,combo+1):1;lastKill=elapsed;
+ const bonus=Math.round((180+n*22)*(1+.20*(combo-1)));score+=bonus;createPickup(e.x,e.z);
+ showNotice('毒の連鎖！ '+n+'区画 枯死　+'+bonus+' PT'+(combo>1?'　×'+combo+' COMBO':''),2.9)
+}
+function takeDamage(amount){
+ if(ended)return;health=Math.max(0,health-amount);damageFlash=Math.min(1,damageFlash+amount*.045);
+ if(health<=0)endRun(false)
+}
+function endRun(win){
+ if(ended)return;ended=true;running=false;firing=usedFire=false;keys={};joyX=joyY=0;
+ if(document.pointerLockElement)document.exitPointerLock();
+ $('menu').classList.add('hidden');$('touch').classList.remove('playing');$('resultOverlay').classList.remove('hidden');
+ $('resultTitle').textContent=win?'侵略阻止・全草除去！':'作業装備が限界に達した';
+ $('resultMessage').textContent=win?'全5波の草植え星人を退け、荒れ地を片付けた。':'毒エリアや星人の攻撃を回避し、再挑戦しよう。';
+ $('resultStats').textContent='スコア '+score.toLocaleString()+' ／ 撃退 '+defeated+'体 ／ 毒で枯死 '+wilted+'区画 ／ 再植生 '+regrown+'区画';
+}
+function nearestCleared(e){
+ let best=null,d2=Infinity;for(const g of list){if(g.state!==2||!g.roots.length||inPoison(g.x,g.z))continue;const d=(g.x-e.x)**2+(g.z-e.z)**2;if(d<d2){d2=d;best=g}}return best
+}
+function updateEnemies(dt){
+ for(const e of enemies){
+  if(e.dead)continue;
+  e.cool=Math.max(0,e.cool-dt);e.think-=dt;e.hit=Math.max(0,e.hit-dt);
+  const d=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);
+  if(e.think<=0){e.think=.85;e.plantTarget=nearestCleared(e)}
+  if(e.windup>0){
+   e.windup-=dt;
+   if(e.windup<=0){if(d<2.6){takeDamage(14+e.stage*1.2);showNotice('衝撃を受けた！　距離を取れ');}e.cool=1.9}
+  }else if(d<1.75&&e.cool===0){
+   e.windup=.72;e.plantTime=0;showNotice('星人が突進攻撃を準備！',.9)
+  }else{
+   let gx=camera.position.x,gz=camera.position.z,plant=false;
+   if(d>5.6&&e.plantTarget&&e.plantTarget.state===2){gx=e.plantTarget.x;gz=e.plantTarget.z;plant=true}
+   const dx=gx-e.x,dz=gz-e.z,dist=Math.hypot(dx,dz);
+   if(plant&&dist<.9){
+    e.plantTime+=dt;if(e.plantTime>=1.05){const n=plantAt(e.plantTarget);if(n)showNotice('草植え星人が '+n+' 区画を再植生！',1.6);e.plantTime=0;e.plantTarget=null;e.think=0}
+   }else{
+    e.plantTime=0;const speed=2.15+e.stage*.22;
+    if(dist>1.15){const travel=Math.min(dist-1.05,speed*dt);e.x=clamp(e.x+dx/dist*travel,-edge,edge);e.z=clamp(e.z+dz/dist*travel,-edge,edge);e.model.rotation.y=Math.atan2(dx,dz)}
+   }
+  }
+  e.model.position.set(e.x,0,e.z);e.body.position.y=.06*Math.sin(elapsed*9+e.phase);
+  const gait=Math.sin(elapsed*9+e.phase)*(e.plantTime>0||e.windup>0?.12:.5);e.limbs[0].rotation.x=gait;e.limbs[1].rotation.x=-gait;e.limbs[2].rotation.x=-gait;e.limbs[3].rotation.x=gait;
+  e.skin.emissive.set(e.hit>0?0xff6b21:e.windup>0?0xff293d:e.plantTime>0?0x83ff32:0x304b12);e.skin.emissiveIntensity=e.hit>0?1.25:e.windup>0?.85:.2;
+  e.bar.position.set(e.x,2.03,e.z);e.bar.quaternion.copy(camera.quaternion);const hp=e.hp/e.maxHp;e.fill.scale.x=hp;e.fill.position.x=(hp-1)*.5;
+  e.ring.position.x=e.x;e.ring.position.z=e.z;e.ring.visible=e.windup>0||hp<.48;e.ring.material.color.set(e.windup>0?0xff484e:0xe3a0ff);const radius=e.windup>0?2.6:5;e.ring.scale.set(radius,radius,radius);e.ring.material.opacity=.35+.3*Math.sin(elapsed*9)**2;
+ }
+ for(let i=enemies.length-1;i>=0;i--)if(enemies[i].dead){removeAlien(enemies[i]);enemies.splice(i,1)}
+}
+function hitAliens(dt){
+ for(const e of enemies){if(e.dead)continue;alienAim.set(e.x-muzzle.x,1.0-muzzle.y,e.z-muzzle.z);const a=alienAim.dot(direction);if(a<.1||a>6.1)continue;
+ const r2=alienAim.lengthSq()-a*a;if(r2>(.58+a*.20)**2)continue;e.hp-=dt*76;e.hit=.14;if(e.hp<=0)killAlien(e)}
+}
+function updateZones(dt){
+ let danger=false;
+ for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.life-=dt;if(z.life<=0){scene.remove(z.ring,z.fill);z.ring.material.dispose();z.fill.material.dispose();zones.splice(i,1);continue}
+  z.ring.material.opacity=.5+.3*Math.sin(elapsed*6)**2;z.fill.material.opacity=.12*Math.min(1,z.life);
+  if(Math.hypot(z.x-camera.position.x,z.z-camera.position.z)<z.radius){danger=true;takeDamage(dt*19)}
+  z.emit+=dt*24;while(z.emit>=1){z.emit--;const a=rnd(0,6.28),r=z.radius*Math.sqrt(Math.random());toxic.spawn(z.x+Math.cos(a)*r,rnd(.1,.45),z.z+Math.sin(a)*r,rnd(-.4,.5),rnd(.15,.7),rnd(-.4,.5),rnd(.45,.85),rnd(1.2,2.6))}
+ }
+ for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.life-=dt;p.mesh.rotation.y+=dt*2.2;p.mesh.position.y=.55+.13*Math.sin(elapsed*4);
+ if(p.life<=0){scene.remove(p.mesh);p.mesh.material.dispose();pickups.splice(i,1);continue}
+ if(!ended&&Math.hypot(p.x-camera.position.x,p.z-camera.position.z)<1.1){const risky=inPoison(p.x,p.z);health=Math.min(100,health+24);score+=risky?200:70;showNotice(risky?'危険回収ボーナス！ +200 PT / 耐久回復':'回復物資 +70 PT / 耐久回復');scene.remove(p.mesh);p.mesh.material.dispose();pickups.splice(i,1)}
+ }
+ damageFlash=Math.max(0,damageFlash-dt*1.8);$('dangerEdge').style.opacity=String(Math.min(.85,(danger?.55:0)+damageFlash*.7));$('dangerEdge').style.boxShadow=damageFlash>.15?'inset 0 0 100px 30px #ff3833a0':'inset 0 0 110px 35px #b2ca32a0';
+}
+function weaponStep(dt,trigger){
+ if(overheated){weaponHeat=Math.max(0,weaponHeat-dt*29);if(weaponHeat<=26)overheated=false;return false}
+ if(trigger){weaponHeat=Math.min(100,weaponHeat+dt*32);if(weaponHeat>=100){overheated=true;showNotice('オーバーヒート！ 冷却するまで逃げろ',1.9);return false}return true}
+ weaponHeat=Math.max(0,weaponHeat-dt*26);return false
+}
+function combatStep(dt){
+ elapsed+=dt;if(wave<WAVE_TIMES.length){if(wave>0&&!enemies.some(e=>!e.dead))nextWaveAt=Math.min(nextWaveAt,elapsed+5);if(elapsed>=nextWaveAt)spawnWave();}
+ updateEnemies(dt);updateZones(dt);if(!ended&&wave===WAVE_TIMES.length&&!enemies.length&&burnedBlades>=bladeTotal)endRun(true);
+ if(elapsed>noticeUntil)$('combatNotice').classList.add('hidden')
+}
+function combatHud(){
+ $('waveLabel').textContent='WAVE '+wave+' / '+WAVE_TIMES.length;$('enemyCount').textContent='敵 '+enemies.filter(e=>!e.dead).length;
+ $('hpLabel').textContent=Math.ceil(health);$('hpBar').style.width=health+'%';$('hpBar').style.background=health<30?'#f07159':'#91df74';
+ $('heatLabel').textContent=overheated?'排熱中':Math.floor(weaponHeat)+'%';$('heatBar').style.width=weaponHeat+'%';
+ $('staminaLabel').textContent=Math.floor(stamina)+'%';$('staminaBar').style.width=stamina+'%';
+ $('combatScore').textContent=score.toLocaleString();
+ $('waveTip').textContent=wave<WAVE_TIMES.length?'次の侵攻まで '+Math.max(0,Math.ceil(nextWaveAt-elapsed))+'秒':enemies.length?'最終波を迎撃せよ':'残草を全除去せよ';
+}
+
 
 // Navigation is driven by the same simulation state, not by a visual color check.
 const radar=$('radar'),rc=radar.getContext('2d'),radarSize=radar.width;
@@ -394,6 +568,9 @@ function drawRadar(){
   rc.strokeStyle='#e1ffb8';rc.lineWidth=2.6;rc.beginPath();rc.arc(x,z,9,0,Math.PI*2);rc.stroke();
   rc.strokeStyle='#a8ef7940';rc.lineWidth=4;rc.beginPath();rc.arc(x,z,13,0,Math.PI*2);rc.stroke();
  }
+ for(const z of zones){const [x,y]=toMap(z.x,z.z);rc.fillStyle='#bb79fa42';rc.strokeStyle='#c99afc';rc.lineWidth=2;rc.beginPath();rc.arc(x,y,z.radius*unit,0,Math.PI*2);rc.fill();rc.stroke()}
+ for(const e of enemies){if(e.dead)continue;const [x,y]=toMap(e.x,e.z);rc.fillStyle='#ff89b6';rc.strokeStyle='#1a1720';rc.lineWidth=1.5;rc.beginPath();rc.moveTo(x,y-6);rc.lineTo(x+5,y);rc.lineTo(x,y+6);rc.lineTo(x-5,y);rc.closePath();rc.fill();rc.stroke()}
+ for(const p of pickups){const [x,y]=toMap(p.x,p.z);rc.fillStyle='#83ffe2';rc.fillRect(x-2,y-2,4,4)}
  const [px,pz]=toMap(camera.position.x,camera.position.z);
  rc.save();rc.translate(px,pz);rc.rotate(-yaw);
  rc.fillStyle='#ffffff';rc.strokeStyle='#1a231b';rc.lineWidth=2.5;
@@ -419,19 +596,19 @@ function updateWorldGuide(){
 function updateNavigation(){
  const result=selectRemaining(list,camera.position.x,camera.position.z);
  navTarget=result.best;navPatches=result.unlit;navWaiting=result.burning;
- $('mapRemain').textContent=navPatches+' 区画';
+ $('mapRemain').textContent=navPatches+' 残区画';
  const arrow=$('guideArrow');
  if(navTarget){arrow.textContent='↑';$('guideLabel').textContent='最寄りの未焼却草';updateWorldGuide()}
- else{arrow.style.transform='none';arrow.textContent=navWaiting?'…':'✓';$('guideLabel').textContent=navWaiting?'残りは燃焼中':'全て焼却済み';$('guideDistance').textContent=navWaiting?'燃焼待ち':'作業完了';$('guideDirection').textContent=navWaiting?'新たな放射は不要':'お疲れさまでした';$('targetMarker').classList.add('hidden')}
+ else{arrow.style.transform='none';arrow.textContent=navWaiting?'…':'✓';$('guideLabel').textContent=navWaiting?'残りは燃焼中':'残草なし';$('guideDistance').textContent=navWaiting?'燃焼待ち':'迎撃せよ';$('guideDirection').textContent=navWaiting?'燃焼が終わるまで待機':'敵をミニマップで追跡';$('targetMarker').classList.add('hidden')}
  drawRadar();
 }
-function updateHud(){let pc=Math.floor(burnedBlades/Math.max(1,bladeTotal)*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=burnedBlades.toLocaleString()+' / '+bladeTotal.toLocaleString()+' 本';$('status').textContent=burnedBlades===bladeTotal?'作業完了！ R で再配置':firing?'放射中':active>0?'燃え移り中':'';updateNavigation();updateFireLighting()}
-function reset(){cleared=active=sim=em=0;paintGround();ash.count=0;for(const g of list)Object.assign(g,{state:0,heat:0,age:0,emission:0,live:g.roots.length,out:0,warming:false});resetBurnMaps();flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld(true);updateHud()}
+function updateHud(){let pc=Math.floor(burnedBlades/Math.max(1,bladeTotal)*100);$('percent').textContent=pc+'%';$('bar').style.width=pc+'%';$('active').textContent=active;$('count').textContent=burnedBlades.toLocaleString()+' / '+bladeTotal.toLocaleString()+' 本';$('status').textContent=ended?'':overheated?'冷却中':usedFire?'放射中':active>0?'燃え移り中':burnedBlades===bladeTotal?'残草なし・迎撃を続けよ':'';updateNavigation();updateFireLighting();combatHud()}
+function reset(){resetCombat();cleared=active=sim=em=0;paintGround();ash.count=0;ashWrite=0;for(const g of list)Object.assign(g,{state:0,heat:0,age:0,emission:0,live:g.roots.length,out:0,warming:false});resetBurnMaps();flames.clear();smoke.clear();sparks.clear();camera.position.set(0,1.65,19);yaw=0;pitch=-.12;camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld(true);updateHud()}
 reset();
 $('quality').onclick=()=>setQuality(qualityValue.value<.5);
-function pause(){running=false;firing=false;keys={};joyX=joyY=0;$('menu').classList.remove('hidden');$('touch').classList.remove('playing');$('start').textContent=started?'作業再開 →':'作業開始 →';$('reset').classList.toggle('hidden',!started);if(document.pointerLockElement)document.exitPointerLock()}
-function start(){if(touch){running=true;started=true;$('menu').classList.add('hidden');$('touch').classList.add('playing')}else{try{const p=renderer.domElement.requestPointerLock();p?.catch(()=>{$('error').textContent='マウスロックが許可されませんでした。もう一度お試しください。'})}catch(e){$('error').textContent='マウスロックを利用できません。'}}}
-$('start').onclick=start;$('reset').onclick=()=>{reset();start()};$('pause').onclick=pause;
+function pause(){if(ended)return;running=false;firing=false;keys={};joyX=joyY=0;$('menu').classList.remove('hidden');$('touch').classList.remove('playing');$('start').textContent=started?'作業再開 →':'作業開始 →';$('reset').classList.toggle('hidden',!started);if(document.pointerLockElement)document.exitPointerLock()}
+function start(){if(ended)reset();if(touch){running=true;started=true;$('menu').classList.add('hidden');$('touch').classList.add('playing')}else{try{const p=renderer.domElement.requestPointerLock();p?.catch(()=>{$('error').textContent='マウスロックが許可されませんでした。もう一度お試しください。'})}catch(e){$('error').textContent='マウスロックを利用できません。'}}}
+$('start').onclick=start;$('restart').onclick=()=>{reset();start()};$('reset').onclick=()=>{reset();start()};$('pause').onclick=pause;
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===renderer.domElement){running=true;started=true;$('error').textContent='';$('menu').classList.add('hidden')}else if(!touch)pause()});
 document.addEventListener('pointerlockerror',()=>{$('error').textContent='マウスロックを開始できませんでした。'});
 document.addEventListener('mousemove',e=>{if(running&&!touch){yaw-=e.movementX*.0021;pitch=clamp(pitch-e.movementY*.0021,-1.38,1.38)}});
@@ -470,7 +647,7 @@ function simulation(dt){
    const progress=g.roots.length?sum/g.roots.length:1;
    soilBurn(g,Math.min(1,g.age),progress,g.roots.length?glow/g.roots.length:0);
    if(g.age>.35&&g.age<3.8)for(const n of g.neighbors){const other=list[n];if(other.state===0)other.heat+=dt*(.54+.44*(1-Math.min(1,g.age/3.8)))}
-   if(!unfinished){g.state=2;active--;cleared++;leaveAsh(g);continue}
+   if(!unfinished){g.state=2;active--;cleared++;score+=12;leaveAsh(g);continue}
    g.emission+=dt*(23*Math.max(.08,1-progress));while(g.emission>=1){g.emission--;const burning=g.roots[Math.floor(rnd(0,g.roots.length))];if(!burning||burning.char>=1||burning.lit<.1)continue;
     const x=burning.wx,z=burning.wz;
     flames.spawn(x,rnd(.10,.42),z,rnd(-.34,.45),rnd(.9,2.4),rnd(-.3,.3),rnd(.28,.63),rnd(.55,1.05));
@@ -488,6 +665,6 @@ for(const g of list){if(g.state===2)continue;target.set(g.x-muzzle.x,.45-muzzle.
 }
 }
 let last=performance.now(),hudTime=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;grassUniforms.time.value=now*.001;skyTime.value=now*.001;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),speed=keys.ShiftLeft?6.5:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);if(firing)spray(dt);light.intensity=firing?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);fireUniforms[0].set(muzzle.x,muzzle.y,muzzle.z,firing?2.4+rnd(0,1):0);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}flames.step(dt);smoke.step(dt);sparks.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}updateWorldGuide();visibleFinChunks();renderFrame()}
-requestAnimationFrame(frame);addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resizeEffects();for(const p of [flames,smoke,sparks])p.mat.uniforms.screen.value=screenSize.y});
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;grassUniforms.time.value=now*.001;skyTime.value=now*.001;if(running){camera.rotation.set(pitch,yaw,0);let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,mz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyY;let length=Math.hypot(mx,mz),dash=(keys.ShiftLeft||touch&&length>.88)&&length>.05&&stamina>4;stamina=clamp(stamina+dt*(dash?-23:18),0,100);let speed=dash?6.8:4;if(length>1){mx/=length;mz/=length}forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,mz*speed*dt).addScaledVector(right,mx*speed*dt);camera.position.x=clamp(camera.position.x,-edge,edge);camera.position.z=clamp(camera.position.z,-edge,edge);stepCount+=dt*speed*length;camera.position.y=1.65+Math.sin(stepCount*3)*.028*Math.min(1,length);gun.position.y=-.31+Math.sin(stepCount*3+.8)*.012;gun.position.x=.37+Math.sin(stepCount*1.5)*.009;camera.updateMatrixWorld(true);usedFire=weaponStep(dt,firing);if(usedFire){spray(dt);hitAliens(dt)}light.intensity=usedFire?8+rnd(0,8):0;tip.getWorldPosition(muzzle);light.position.copy(muzzle);fireUniforms[0].set(muzzle.x,muzzle.y,muzzle.z,usedFire?2.4+rnd(0,1):0);sim+=dt;while(sim>=.05){simulation(.05);sim-=.05}combatStep(dt);flames.step(dt);smoke.step(dt);sparks.step(dt);toxic.step(dt);hudTime+=dt;if(hudTime>.15){hudTime=0;updateHud()}}updateWorldGuide();visibleFinChunks();renderFrame()}
+requestAnimationFrame(frame);addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resizeEffects();for(const p of [flames,smoke,sparks,toxic])p.mat.uniforms.screen.value=screenSize.y});
 </script></body></html>
