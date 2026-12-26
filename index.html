@@ -410,8 +410,9 @@ function spawnWave(){
  }showNotice('WAVE '+wave+' / '+WAVE_TIMES.length+'　草植え星人が侵入！',3)
 }
 function inPoison(x,z){return zones.some(p=>p.life>0&&Math.hypot(x-p.x,z-p.z)<p.radius)}
+function canReplant(g){return g?.state===2&&g.roots.length>0&&!inPoison(g.x,g.z)}
 function restorePatch(g){
- if(!g||g.state!==2||!g.roots.length||inPoison(g.x,g.z))return false;
+ if(!canReplant(g))return false;
  for(const r of g.roots){if(r.char>=1)burnedBlades--;r.char=r.heat=r.lit=0;encodeBlade(r)}
  Object.assign(g,{state:0,age:0,heat:0,emission:0,out:0,warming:false});cleared=Math.max(0,cleared-1);regrown++;return true
 }
@@ -458,14 +459,18 @@ function endRun(win){
  $('resultStats').textContent='スコア '+score.toLocaleString()+' ／ 撃退 '+defeated+'体 ／ 毒で枯死 '+wilted+'区画 ／ 再植生 '+regrown+'区画';
 }
 function nearestCleared(e){
- let best=null,d2=Infinity;for(const g of list){if(g.state!==2||!g.roots.length||inPoison(g.x,g.z))continue;const d=(g.x-e.x)**2+(g.z-e.z)**2;if(d<d2){d2=d;best=g}}return best
+ let best=null,d2=Infinity;for(const g of list){if(!canReplant(g))continue;const d=(g.x-e.x)**2+(g.z-e.z)**2;if(d<d2){d2=d;best=g}}return best
 }
 function updateEnemies(dt){
  for(const e of enemies){
   if(e.dead)continue;
   e.cool=Math.max(0,e.cool-dt);e.think-=dt;e.hit=Math.max(0,e.hit-dt);
   const d=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);
-  if(e.think<=0){e.think=.85;e.plantTarget=nearestCleared(e)}
+  if(e.think<=0||(e.plantTarget&&!canReplant(e.plantTarget))){
+   const next=nearestCleared(e);
+   if(next!==e.plantTarget)e.plantTime=0;
+   e.plantTarget=next;e.think=.85
+  }
   if(e.windup>0){
    e.windup-=dt;
    if(e.windup<=0){if(d<2.6){takeDamage(14+e.stage*1.2);showNotice('衝撃を受けた！　距離を取れ');}e.cool=1.9}
@@ -473,13 +478,17 @@ function updateEnemies(dt){
    e.windup=.72;e.plantTime=0;showNotice('星人が突進攻撃を準備！',.9)
   }else{
    let gx=camera.position.x,gz=camera.position.z,plant=false;
-   if(d>5.6&&e.plantTarget&&e.plantTarget.state===2){gx=e.plantTarget.x;gz=e.plantTarget.z;plant=true}
+   if(d>5.6&&e.plantTarget){gx=e.plantTarget.x;gz=e.plantTarget.z;plant=true}
    const dx=gx-e.x,dz=gz-e.z,dist=Math.hypot(dx,dz);
    if(plant&&dist<.9){
     e.plantTime+=dt;if(e.plantTime>=1.05){const n=plantAt(e.plantTarget);if(n)showNotice('草植え星人が '+n+' 区画を再植生！',1.6);e.plantTime=0;e.plantTarget=null;e.think=0}
    }else{
     e.plantTime=0;const speed=2.15+e.stage*.22;
-    if(dist>1.15){const travel=Math.min(dist-1.05,speed*dt);e.x=clamp(e.x+dx/dist*travel,-edge,edge);e.z=clamp(e.z+dz/dist*travel,-edge,edge);e.model.rotation.y=Math.atan2(dx,dz)}
+    // Keep approaching a patch until the planting check above succeeds.
+    if(plant||dist>1.15){
+     const travel=Math.min(plant?dist:dist-1.05,speed*dt);
+     e.x=clamp(e.x+dx/dist*travel,-edge,edge);e.z=clamp(e.z+dz/dist*travel,-edge,edge);e.model.rotation.y=Math.atan2(dx,dz)
+    }
    }
   }
   e.model.position.set(e.x,0,e.z);e.body.position.y=.06*Math.sin(elapsed*9+e.phase);
